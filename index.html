@@ -1,580 +1,873 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mikan-seijin (LEAP)</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f97316;
-            margin: 0;
-            padding: 20px 10px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            box-sizing: border-box;
-        }
-        .container {
-            background: #fff7ed;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            width: 100%;
-            max-width: 420px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            height: 88vh;
-            overflow: hidden;
-        }
-        .container.home-mode {
-            height: auto;
-            overflow: visible;
-        }
-        .screen {
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-            flex-grow: 1;
-        }
-        .screen.active {
-            display: flex;
-        }
-        .scroll-container {
-            overflow-y: auto;
-            max-height: none;
-            padding-right: 4px;
-            flex-grow: 1;
-        }
-        .mistake-scroll-box {
-            max-height: 360px;
-            overflow-y: auto;
-            padding-right: 4px;
-            flex-grow: 0;
-            flex-shrink: 1;
-        }
-        .btn, .choice-btn {
-            width: 100%;
-            padding: 14px;
-            font-size: 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            box-sizing: border-box;
-            text-align: center;
-            border: 2px solid #fed7aa;
-            background: #ffffff;
-            color: #1f2937;
-            margin-bottom: 10px;
-            transition: all 0.2s;
-            flex-shrink: 0;
-            line-height: 1.35;
-        }
-        .btn:hover, .choice-btn:hover {
-            border-color: #f97316;
-            background: #fffbeb;
-        }
-        .chapter-btn {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            font-weight: 500;
-        }
-        .badge {
-            font-size: 0.85rem;
-            padding: 3px 8px;
-            border-radius: 12px;
-            background: #ffedd5;
-            color: #9a3412;
-        }
-        .badge.completed {
-            background: #dcfce7;
-            color: #166534;
-            font-weight: bold;
-        }
-        .primary-btn {
-            background: #f97316;
-            color: white;
-            border: none;
-        }
-        .primary-btn:hover {
-            background: #ea580c;
-        }
-        .secondary-btn {
-            background: #0284c7;
-            color: white;
-            border: none;
-            margin-top: 6px;
-        }
-        .secondary-btn:hover {
-            background: #0369a1;
-        }
-        .history-btn {
-            background: #475569;
-            color: white;
-            border: none;
-        }
-        .history-btn:hover {
-            background: #334155;
-        }
-        .ranking-btn {
-            background: #d97706;
-            color: white;
-            border: none;
-            font-weight: bold;
-        }
-        .ranking-btn:hover {
-            background: #b45309;
-        }
-        .timeattack-main-btn {
-            background: linear-gradient(135deg, #ea580c, #dc2626);
-            color: white;
-            border: none;
-            font-weight: bold;
-            font-size: 1.05rem;
-            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
-        }
-        .timeattack-main-btn:hover {
-            background: linear-gradient(135deg, #c2410c, #b91c1c);
-        }
-        .back-btn {
-            background: #ffedd5;
-            color: #9a3412;
-            border: none;
-            margin-top: 6px;
-        }
-        .back-btn:hover {
-            background: #fed7aa;
-        }
-        .danger-btn {
-            background: #ef4444;
-            color: white;
-            border: none;
-            font-size: 0.9rem;
-            padding: 8px;
-            margin-top: 6px;
-            flex-shrink: 0;
-        }
-        .danger-btn:hover {
-            background: #dc2626;
-        }
-        .mini-register-btn {
-            background: #f97316;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 2px 6px;
-            font-size: 0.65rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .mini-register-btn:hover {
-            background: #ea580c;
-        }
-        .progress-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            color: #9a3412;
-            margin-bottom: 6px;
-            flex-shrink: 0;
-            gap: 4px;
-        }
-        .live-timer-banner {
-            font-size: 1.45rem;
-            font-weight: bold;
-            color: #c2410c;
-            font-family: monospace;
-            background: #ffedd5;
-            border: 2px solid #fed7aa;
-            padding: 4px 16px;
-            border-radius: 12px;
-            letter-spacing: 1px;
-        }
-        .quiz-type-badge {
-            text-align: center;
-            font-size: 0.8rem;
-            font-weight: bold;
-            color: #c2410c;
-            background: #ffedd5;
-            padding: 2px 8px;
-            border-radius: 10px;
-            align-self: center;
-            margin-bottom: 4px;
-        }
-        .feedback-banner {
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-align: center;
-            height: 26px;
-            margin-bottom: 4px;
-            flex-shrink: 0;
-        }
-        .feedback-banner.correct-text {
-            color: #16a34a;
-        }
-        .feedback-banner.incorrect-text {
-            color: #dc2626;
-        }
-        .question-box {
-            background: #ffedd5;
-            color: #c2410c;
-            font-size: 1.2rem;
-            font-weight: bold;
-            text-align: center;
-            padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 14px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            line-height: 1.4;
-        }
-        .speaker-btn {
-            background: #ffffff;
-            border: 2px solid #fed7aa;
-            color: #c2410c;
-            font-size: 1.2rem;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            flex-shrink: 0;
-        }
-        .speaker-btn:hover {
-            background: #fffbeb;
-            transform: scale(1.05);
-        }
-        .choices-container {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        .choice-btn.correct {
-            background: #dcfce7 !important;
-            border-color: #22c55e !important;
-            color: #166534 !important;
-        }
-        .choice-btn.incorrect {
-            background: #fee2e2 !important;
-            border-color: #ef4444 !important;
-            color: #991b1b !important;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mikan-seijin - 英単語アプリ (LEAP)</title>
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+        background-color: #ea580c;
+        color: #1e293b;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        transition: background-color 1.1s ease, color 0.8s ease;
+    }
+    body.battle-dark-bg {
+        background-color: #09090b;
+        color: #ffffff;
+    }
+    .container {
+        background: #fff7ed;
+        width: 100%;
+        max-width: 480px;
+        min-height: 90vh;
+        max-height: 95vh;
+        box-shadow: 0 4px 12px rgba(124, 45, 18, 0.25);
+        border-radius: 16px;
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        transition: background-color 1.1s ease, color 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease;
+    }
+    .container.home-mode {
+        justify-content: center;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .container.dq-battle-mode {
+        background-color: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.9);
+        padding: 12px;
+        justify-content: flex-start;
+    }
 
-        .typing-container {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            flex-shrink: 0;
-        }
-        .typing-input {
-            flex: 1;
-            min-width: 0;
-            padding: 10px 12px;
-            font-size: 1.1rem;
-            border-radius: 8px;
-            border: 2px solid #fed7aa;
-            box-sizing: border-box;
-            text-align: center;
-            outline: none;
-        }
-        .typing-input:focus {
-            border-color: #f97316;
-        }
-        .typing-submit-btn {
-            width: auto;
-            padding: 10px 12px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            margin-bottom: 0;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
+    .app-header {
+        position: relative;
+        text-align: center;
+        margin-bottom: 6px;
+        min-height: 28px;
+        flex-shrink: 0;
+    }
+    .container.home-mode .app-header {
+        margin-bottom: 4px;
+    }
+    .top-right-id-btn {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background-color: #ffedd5;
+        color: #9a3412;
+        border: 1px solid #fdba74;
+        border-radius: 8px;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10;
+    }
+    .top-right-id-btn:hover {
+        background-color: #fed7aa;
+    }
 
-        .result-box {
-            text-align: center;
-            font-size: 1.15rem;
-            font-weight: bold;
-            margin: 4px 0;
-            color: #1f2937;
-            flex-shrink: 0;
-        }
-        
-        .overlay-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #fff7ed;
-            z-index: 50;
-            padding: 20px;
-            box-sizing: border-box;
-            display: none;
-            flex-direction: column;
-            border-radius: 16px;
-        }
-        .detail-item {
-            background: #ffffff;
-            border: 1px solid #fed7aa;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
-        .detail-word {
-            font-weight: bold;
-            color: #c2410c;
-            font-size: 1.05rem;
-        }
-        
-        .word-history-card {
-            background: #ffffff;
-            border: 1px solid #fed7aa;
-            border-radius: 6px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-bottom: 8px;
-        }
-        .word-history-card:hover {
-            background: #fffbeb;
-        }
-        .history-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .history-marks {
-            letter-spacing: 2px;
-            font-size: 0.8rem;
-        }
-        
-        .total-stats-card {
-            background: linear-gradient(135deg, #ffedd5, #ffffff);
-            border: 2px solid #fed7aa;
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
-            margin-top: 8px;
-            flex-shrink: 0;
-        }
-        .total-stats-title {
-            font-size: 0.8rem;
-            color: #c2410c;
-            font-weight: bold;
-            margin-bottom: 2px;
-        }
-        .total-stats-value {
-            font-size: 1.4rem;
-            font-weight: bold;
-            color: #9a3412;
-        }
+    h1 {
+        text-align: center;
+        color: #7c2d12;
+        margin: 0;
+        font-size: 1.8rem;
+        line-height: 1.2;
+    }
+    .sub-title {
+        text-align: center;
+        color: #c2410c;
+        font-size: 0.85rem;
+        margin-top: 2px;
+        margin-bottom: 4px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .user-status-bar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: #9a3412;
+        background: #ffedd5;
+        padding: 4px 8px;
+        border-radius: 8px;
+        margin-bottom: 4px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .container.home-mode .user-status-bar {
+        margin-bottom: 2px;
+        padding: 3px 6px;
+    }
 
-        .ranking-item {
-            background: #ffffff;
-            border: 1px solid #fed7aa;
-            border-radius: 8px;
-            padding: 6px 10px;
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.85rem;
-        }
-        .ranking-item.highlight-user {
-            background: #fef08a !important;
-            border: 2px solid #eab308 !important;
-            font-weight: bold;
-        }
-        .rank-left-group {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .rank-medal-col {
-            display: inline-block;
-            width: 1.4em;
-            text-align: center;
-            flex-shrink: 0;
-        }
-        .rank-num-col {
-            display: inline-block;
-            width: 1.6em;
-            text-align: right;
-            font-family: monospace;
-            font-weight: bold;
-            color: #7c2d12;
-            flex-shrink: 0;
-            margin-right: 4px;
-        }
+    .screen {
+        display: none;
+        flex-direction: column;
+        flex-grow: 1;
+        min-height: 0;
+    }
+    .active {
+        display: flex;
+    }
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        margin: 6px 0;
+        font-size: 1rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .primary-btn { background-color: #ea580c; color: white; }
+    .primary-btn:hover { background-color: #c2410c; }
+    .secondary-btn { background-color: #f59e0b; color: white; }
+    .secondary-btn:hover { background-color: #d97706; }
+    .timeattack-main-btn { background-color: #e11d48; color: white; }
+    .timeattack-main-btn:hover { background-color: #be123c; }
+    .history-btn { background-color: #ea580c; color: white; }
+    .history-btn:hover { background-color: #c2410c; }
+    .back-btn { background-color: #94a3b8; color: white; margin-top: auto; }
+    .back-btn:hover { background-color: #64748b; }
+    .danger-btn { background-color: #dc2626; color: white; margin-top: 8px; padding: 10px; font-size: 0.9rem; }
+    .danger-btn:hover { background-color: #b91c1c; }
 
-        .data-management-panel {
-            background: #ffedd5;
-            border: 1px solid #fed7aa;
-            border-radius: 8px;
-            padding: 10px;
-            margin-top: 6px;
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            flex-shrink: 0;
-        }
+    .mikan-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-top: 6px;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+    .container.home-mode .mikan-container {
+        margin-top: 4px;
+        margin-bottom: 2px;
+    }
+    .mikan-speech-text {
+        font-size: 0.92rem;
+        font-weight: bold;
+        color: #c2410c;
+        background: #ffedd5;
+        border: 2px solid #fdba74;
+        padding: 5px 12px;
+        border-radius: 14px;
+        margin-bottom: 6px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);
+        max-width: 92%;
+    }
+    .result-mikan-speech {
+        font-size: 0.85rem;
+        padding: 4px 10px;
+        margin-bottom: 4px;
+    }
+    .mikan-img {
+        width: 120px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 12px;
+        transition: width 0.4s ease;
+    }
+    .result-mikan-img {
+        width: 85px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+    .overall-stats {
+        text-align: center;
+        font-size: 0.95rem;
+        color: #9a3412;
+        margin-top: 2px;
+        margin-bottom: 4px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .container.home-mode .overall-stats {
+        margin-bottom: 2px;
+        font-size: 0.9rem;
+    }
+    .level-summary-line {
+        text-align: center;
+        font-size: 0.78rem;
+        color: #c2410c;
+        font-weight: bold;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+    }
+    .container.home-mode .level-summary-line {
+        margin-bottom: 4px;
+    }
+    .home-main-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+    .home-sub-actions {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+    .home-sub-actions .btn {
+        flex: 1;
+        margin: 0;
+        padding: 10px 6px;
+        font-size: 0.82rem;
+    }
 
-        .mikan-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            margin-top: 12px;
-            margin-bottom: 10px;
-            flex-shrink: 0;
-        }
-        .mikan-speech-text {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #7c2d12;
-            text-align: center;
-        }
-        .result-mikan-speech {
-            font-size: 1.02rem;
-            line-height: 1.3;
-            margin-bottom: 4px;
-        }
-        .result-mikan-img {
-            display: none;
-            width: 91px;
-            height: auto;
-            object-fit: contain;
-        }
+    .scroll-container {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-right: 4px;
+        min-height: 0;
+    }
+    .chapter-btn {
+        background-color: #ffffff;
+        color: #7c2d12;
+        border: 2px solid #fed7aa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        margin: 6px 0;
+        font-size: 0.95rem;
+    }
+    .chapter-btn:hover { background-color: #ffedd5; border-color: #fdba74; }
+    .badge {
+        background-color: #fed7aa;
+        color: #7c2d12;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: bold;
+    }
+    .badge.completed { background-color: #bbf7d0; color: #166534; }
 
-        /* カスタムダイアログ（モーダル）用 */
-        .custom-dialog-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.55);
-            z-index: 100;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-            box-sizing: border-box;
-        }
-        .custom-dialog-box {
-            background: #fff7ed;
-            border: 2px solid #fed7aa;
-            border-radius: 16px;
-            padding: 20px;
-            width: 100%;
-            max-width: 340px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-            text-align: center;
-        }
-        .custom-dialog-msg {
-            color: #7c2d12;
-            font-weight: bold;
-            font-size: 1rem;
-            line-height: 1.5;
-            margin-bottom: 14px;
-            white-space: pre-wrap;
-        }
-        .custom-dialog-input {
-            width: 100%;
-            padding: 10px;
-            font-size: 1rem;
-            border: 2px solid #fed7aa;
-            border-radius: 8px;
-            box-sizing: border-box;
-            text-align: center;
-            margin-bottom: 14px;
-            outline: none;
-        }
-        .custom-dialog-input:focus {
-            border-color: #f97316;
-        }
-        .custom-dialog-btns {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-        .custom-dialog-btns .btn {
-            width: 46%;
-            margin-bottom: 0;
-            padding: 10px 4px;
-            font-size: 0.9rem;
-        }
-    </style>
+    .progress-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: #9a3412;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .live-timer-banner {
+        background-color: #fef3c7;
+        color: #b45309;
+        border: 2px solid #f59e0b;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 0.95rem;
+        font-weight: bold;
+    }
+    .quiz-type-badge {
+        display: inline-block;
+        background-color: #ffedd5;
+        color: #c2410c;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+        align-self: flex-start;
+        flex-shrink: 0;
+    }
+    .question-box {
+        background-color: #ffffff;
+        border: 2px solid #fed7aa;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        margin-bottom: 12px;
+        min-height: 75px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.25rem;
+        font-weight: bold;
+        position: relative;
+        flex-shrink: 0;
+    }
+    .speaker-btn {
+        background-color: #ea580c;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .speaker-btn:hover { background-color: #c2410c; }
+    .choices-container {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+    }
+    .choice-btn {
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 2px solid #fed7aa;
+        padding: 12px;
+        font-size: 0.95rem;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: left;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+    .choice-btn:hover:not(:disabled) { background-color: #ffedd5; border-color: #fdba74; }
+    .choice-btn:disabled { cursor: default; opacity: 0.85; }
+    .choice-btn.correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+    .choice-btn.incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+
+    .typing-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+    }
+    .typing-input {
+        width: 100%;
+        padding: 10px;
+        font-size: 1.05rem;
+        border: 2px solid #fdba74;
+        border-radius: 10px;
+        box-sizing: border-box;
+        font-family: monospace;
+        text-align: center;
+        background-color: #ffffff;
+    }
+    .typing-input:focus { outline: none; border-color: #ea580c; }
+    .typing-submit-btn { margin: 0; padding: 10px; }
+
+    .feedback-banner {
+        text-align: center;
+        font-size: 0.92rem;
+        font-weight: bold;
+        min-height: 20px;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+    .correct-text { color: #22c55e; }
+    .incorrect-text { color: #f87171; }
+
+    /* ドラクエ1風・1画面コンパクトバトルレイアウト */
+    .dq-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    .dq-boss-text-box {
+        background-color: #09090b;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: bold;
+        line-height: 1.35;
+        text-align: left;
+    }
+    .dq-timer-box {
+        background-color: #09090b;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: #ffffff;
+        font-family: monospace;
+        font-size: 0.88rem;
+        font-weight: bold;
+        white-space: nowrap;
+        text-align: right;
+    }
+    .battle-center-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 78px;
+        max-height: 92px;
+        margin: 4px 0;
+        flex-shrink: 0;
+    }
+    .battle-boss-img {
+        width: 78px;
+        height: 78px;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+    .battle-boss-emoji {
+        font-size: 2.8rem;
+        line-height: 1;
+    }
+    .dq-player-right-wrap {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+    }
+    .dq-player-text-box {
+        background-color: #09090b;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: bold;
+        line-height: 1.35;
+        text-align: left;
+        min-width: 120px;
+        transition: color 0.25s ease, border-color 0.25s ease;
+    }
+    .dq-player-text-box.hp-low {
+        color: #fbcfe8;
+        border-color: #f9a8d4;
+    }
+    .dq-player-text-box.hp-zero {
+        color: #ef4444;
+        border-color: #ef4444;
+    }
+
+    .countdown-overlay-box {
+        background-color: #09090b;
+        border: 2px solid #ffffff;
+        border-radius: 8px;
+        padding: 14px 10px;
+        text-align: center;
+        margin: 6px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    .countdown-number-text {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.1;
+    }
+
+    .dq-q-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        color: #ffffff;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+    .dq-question-box {
+        background-color: #09090b;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 8px 10px;
+        text-align: center;
+        margin-bottom: 6px;
+        min-height: 46px;
+        max-height: 76px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 1rem;
+        font-weight: bold;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+    .container.dq-battle-mode .choice-btn {
+        background-color: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 0.88rem;
+    }
+    .container.dq-battle-mode .choice-btn:hover:not(:disabled) {
+        background-color: #1e293b;
+    }
+    .container.dq-battle-mode .typing-input {
+        background-color: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 1rem;
+    }
+
+    .dq-bottom-bar {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 4px;
+        flex-shrink: 0;
+    }
+    .dq-menu-btn {
+        background-color: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .dq-menu-btn:hover {
+        background-color: #1e293b;
+    }
+
+    @keyframes shakeBoss {
+        0% { transform: translate(0, 0) rotate(0deg); filter: brightness(1.8); }
+        20% { transform: translate(-10px, 2px) rotate(-4deg); filter: brightness(2.2); }
+        40% { transform: translate(10px, -2px) rotate(4deg); filter: brightness(1.8); }
+        60% { transform: translate(-8px, -1px) rotate(-3deg); }
+        80% { transform: translate(8px, 1px) rotate(3deg); }
+        100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
+    }
+    .shake-boss {
+        animation: shakeBoss 0.45s ease-in-out;
+    }
+
+    @keyframes shakePlayer {
+        0% { transform: translate(0, 0); }
+        20% { transform: translate(-9px, 3px); }
+        40% { transform: translate(9px, -3px); }
+        60% { transform: translate(-7px, 2px); }
+        80% { transform: translate(7px, -2px); }
+        100% { transform: translate(0, 0); }
+    }
+    .shake-player {
+        animation: shakePlayer 0.45s ease-in-out;
+    }
+
+    /* バトル専用ポップアップ（メニュー / GAME OVER） */
+    .battle-popup-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 120;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+    .battle-popup-box {
+        background: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .battle-popup-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 4px;
+    }
+    .battle-popup-title.gameover {
+        color: #ef4444;
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+    }
+    .dq-popup-btn {
+        background: #09090b;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 0.95rem;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+    }
+    .dq-popup-btn:hover {
+        background: #1e293b;
+    }
+
+    .result-box {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #7c2d12;
+        margin: 4px 0;
+        flex-shrink: 0;
+    }
+    .mistake-scroll-box {
+        max-height: 160px;
+        overflow-y: auto;
+        margin-top: 6px;
+        margin-bottom: 8px;
+        padding-right: 4px;
+        flex-shrink: 0;
+    }
+    .detail-item {
+        background-color: #ffffff;
+        border: 1px solid #fed7aa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+    .detail-word { font-weight: bold; font-size: 1.05rem; color: #c2410c; }
+    .word-history-card {
+        background-color: #ffffff;
+        border: 1px solid #fed7aa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+    .word-history-card:hover { background-color: #ffedd5; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; font-size: 0.8rem; }
+    .history-marks { letter-spacing: 2px; font-size: 0.9rem; }
+
+    .overlay-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #fff7ed;
+        z-index: 50;
+        padding: 20px;
+        box-sizing: border-box;
+        display: none;
+        flex-direction: column;
+    }
+    .ranking-item {
+        display: flex;
+        flex-direction: column;
+        padding: 7px 10px;
+        border-bottom: 1px solid #fed7aa;
+        font-size: 0.88rem;
+    }
+    .ranking-item.highlight-user {
+        background-color: #fef08a;
+        border-radius: 6px;
+    }
+    .rank-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+    .rank-left-group {
+        display: flex;
+        align-items: center;
+    }
+    .rank-medal-col {
+        display: inline-block;
+        width: 24px;
+        text-align: center;
+        font-size: 1rem;
+    }
+    .rank-num-col {
+        display: inline-block;
+        width: 22px;
+        text-align: right;
+        margin-right: 6px;
+        color: #64748b;
+        font-weight: bold;
+    }
+    .rank-comment-row {
+        font-size: 0.76rem;
+        color: #7c2d12;
+        margin-top: 3px;
+        padding-left: 52px;
+        word-break: break-all;
+    }
+
+    .custom-dialog-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 100;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+    .custom-dialog-box {
+        background: #fff7ed;
+        border: 3px solid #fdba74;
+        border-radius: 14px;
+        padding: 20px;
+        width: 100%;
+        max-width: 340px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        text-align: center;
+    }
+    .custom-dialog-msg {
+        font-size: 1rem;
+        font-weight: bold;
+        color: #7c2d12;
+        margin-bottom: 14px;
+        line-height: 1.5;
+        white-space: pre-line;
+    }
+    .custom-dialog-input {
+        width: 100%;
+        padding: 10px;
+        font-size: 1rem;
+        border: 2px solid #fdba74;
+        border-radius: 8px;
+        box-sizing: border-box;
+        margin-bottom: 14px;
+        text-align: center;
+    }
+    .custom-dialog-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .custom-dialog-btns .btn {
+        margin: 0;
+        padding: 10px;
+        font-size: 0.95rem;
+    }
+    .data-management-panel {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        background: #ffffff;
+        border: 2px solid #fed7aa;
+        border-radius: 10px;
+        padding: 8px;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+    }
+
+    .mypage-card {
+        background: #ffffff;
+        border: 2px solid #fed7aa;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    .mypage-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px dashed #fed7aa;
+        font-size: 0.92rem;
+    }
+    .mypage-row:last-child { border-bottom: none; }
+    .mypage-label { color: #7c2d12; font-weight: bold; }
+    .mypage-val { color: #1e293b; font-weight: bold; }
+    .comment-input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #fdba74;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        box-sizing: border-box;
+        margin-top: 6px;
+        margin-bottom: 8px;
+    }
+</style>
 </head>
 <body>
 
-<div class="container">
-    <div id="app-header" style="text-align: center; margin-bottom: 10px; flex-shrink: 0;">
-        <div id="main-title" style="font-size: 1.8rem; font-weight: bold; color: #7c2d12; line-height: 1.2;">mikan-seijin</div>
-        <div id="sub-title" style="font-size: 1rem; color: #9a3412; font-weight: normal; margin-top: 2px;">英単語アプリ (LEAP)</div>
+<div class="container home-mode">
+    <div class="app-header" id="common-app-header">
+        <h1 id="main-title">mikan-seijin</h1>
+        <button class="top-right-id-btn" id="top-right-id-btn" onclick="openNewIdRegistration()">新規ID登録</button>
+    </div>
+    <p class="sub-title" id="sub-title">英単語アプリ (LEAP)</p>
+    <div class="user-status-bar" id="common-user-status-bar">
+        <span id="current-user-display">ログイン中: ゲスト</span>
     </div>
 
     <!-- ① モード選択画面 -->
-    <div id="mode-screen" class="screen active scroll-container">
-        <!-- ログイン中表示（中央）と新規ID登録ボタン（右端） -->
-        <div style="margin-bottom: 6px; width: 100%;">
-            <div style="text-align: center;">
-                <span id="current-user-display" style="font-size: 0.85rem; color: #9a3412; font-weight: bold;"></span>
-            </div>
-            <div style="display: flex; justify-content: flex-end; margin-top: 2px;">
-                <button class="mini-register-btn" onclick="openNewIdRegistration()">＋ 新規ID登録</button>
-            </div>
+    <div id="mode-screen" class="screen active">
+        <div class="mikan-container">
+            <div class="mikan-speech-text" id="home-mikan-speech">＼ヨッ！センパイ！／</div>
+            <img id="home-mikan-img" class="mikan-img" src="" alt="みかん星人">
         </div>
 
-        <p style="text-align: center; color: #9a3412; margin-bottom: 10px; font-size: 0.9rem;">学習するモードを選んでください</p>
-        <div style="display: flex; flex-direction: column; gap: 8px; justify-content: flex-start;">
-            <button class="btn primary-btn" style="padding: 14px; font-size: 1rem;" onclick="selectMode('learn')">📚 学習モード</button>
-            <button class="btn ranking-btn" style="padding: 12px; font-size: 0.95rem;" onclick="showRankingScreen()">🏆 達成率ランキング</button>
-            <button class="btn history-btn" style="padding: 12px; font-size: 0.95rem;" onclick="showHistoryScreen()">📊 単語別アチーブメント・履歴</button>
-            
-            <div class="total-stats-card">
-                <div class="total-stats-title">📊 マイ トータル達成率 (総合)</div>
-                <div class="total-stats-value" id="total-achievement-text">0.0%</div>
-            </div>
+        <div class="overall-stats">
+            トータル達成率: <span id="total-achievement-text">0.0%</span>
+        </div>
+        <div class="level-summary-line" id="home-level-summary">Lv.1 (0 pt / 次まであと 550 pt)</div>
 
-            <div class="mikan-container">
-                <div class="mikan-speech-text" id="home-mikan-speech">＼読込中...／</div>
-                <img id="home-mikan-img" src="" alt="みかん星人" style="display: none; width: 65px; height: auto; object-fit: contain; transition: width 0.3s;">
-            </div>
+        <div class="home-sub-actions">
+            <button class="btn" style="background-color: #0d9488; color: white;" onclick="showMyPageScreen()">👤 マイページ</button>
+            <button class="btn" style="background-color: #0284c7; color: white;" onclick="showRankingScreen()">🏆 ランキング</button>
+            <button class="btn history-btn" onclick="showHistoryScreen()">📊 成績履歴</button>
+        </div>
 
-            <button class="btn timeattack-main-btn" style="padding: 12px; margin-top: 6px;" onclick="openTimeAttackLobby()" id="timeattack-lobby-btn">⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 1-50)</span></button>
+        <div class="home-main-actions">
+            <button class="btn primary-btn" style="padding: 12px;" onclick="selectMode('learn')">📚 学習モード（チャプター別）</button>
+            <button class="btn" style="background-color: #7c2d12; color: #fff7ed; padding: 12px;" onclick="openBattleScreen()" id="battle-lobby-btn">⚔️ 全2300語 ミカン星人討伐バトル！<br><span style="font-size: 0.82rem; font-weight: normal;">(4択10秒 / タイピング15秒・スピード攻撃)</span></button>
+            <button class="btn timeattack-main-btn" style="padding: 12px; margin-top: 2px;" onclick="openTimeAttackLobby()" id="timeattack-lobby-btn">⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 1-50)</span></button>
         </div>
     </div>
 
-    <!-- ② チャプター選択画面（400語ごと / 50語ごと / 10語チャプター共用） -->
+    <!-- ② チャプター選択画面 -->
     <div id="chapter-screen" class="screen">
         <p id="chapter-instruction" style="text-align: center; color: #9a3412; margin-bottom: 10px; font-size: 0.9rem; flex-shrink: 0;"></p>
         <div class="scroll-container" id="chapter-list"></div>
         <button class="btn back-btn" id="chapter-back-btn" onclick="showModeSelect()">モード選択に戻る</button>
     </div>
 
-    <!-- ②-1b テスト前プレビュー（スタート＆ランキング表示）画面 -->
+    <!-- ②-1b テスト前プレビュー画面 -->
     <div id="test-preview-screen" class="screen" style="overflow-y: auto;">
         <h2 id="preview-title" style="color: #7c2d12; text-align: center; margin: 0 0 4px 0; font-size: 1.2rem; flex-shrink: 0;">テスト範囲</h2>
         <p style="text-align: center; color: #9a3412; font-size: 0.85rem; margin: 0 0 8px 0; flex-shrink: 0;">ハイスコアを目指してタイムアタック！</p>
@@ -637,6 +930,59 @@
         <button class="btn danger-btn" style="margin-top: auto;" onclick="confirmQuitQuiz()">🚪 途中でやめる（中断）</button>
     </div>
 
+    <!-- ③-2 ミカン星人討伐バトル画面（ドラクエ1風・1画面完結） -->
+    <div id="battle-screen" class="screen">
+        <div class="dq-top-row">
+            <div class="dq-boss-text-box" id="battle-boss-status">
+                <div>ミカン星人</div>
+                <div id="boss-hp-text">HP：500</div>
+            </div>
+            <div class="dq-timer-box" id="battle-countdown-text">残り 10.0秒</div>
+        </div>
+
+        <div class="battle-center-stage" id="battle-boss-sprite-wrap">
+            <img id="battle-boss-img" class="battle-boss-img" src="" alt="みかん星人" style="display: none;">
+            <div id="battle-boss-emoji" class="battle-boss-emoji">🍊👽</div>
+        </div>
+
+        <div id="battle-player-side-area" style="display: flex; flex-direction: column;">
+            <div class="dq-player-right-wrap">
+                <div class="dq-player-text-box" id="battle-player-status">
+                    <div id="player-battle-name">ゲスト</div>
+                    <div id="player-hp-text">HP：135</div>
+                </div>
+            </div>
+
+            <div id="battle-ready-area" class="countdown-overlay-box">
+                <div id="battle-countdown-display" class="countdown-number-text" style="font-size: 1.15rem;">みかん星人が あらわれた！</div>
+                <button class="dq-popup-btn" id="battle-start-btn" style="max-width: 200px;" onclick="beginBattleCountdown()">スタート</button>
+            </div>
+
+            <div id="battle-active-area" style="display: none; flex-direction: column;">
+                <div class="dq-q-meta-row">
+                    <span id="battle-type-badge">和訳 4択</span>
+                    <span id="battle-feedback" class="feedback-banner" style="margin: 0; min-height: 0; text-align: right;"></span>
+                </div>
+
+                <div class="dq-question-box">
+                    <span id="battle-question-text"></span>
+                    <button class="speaker-btn" id="battle-speaker-btn" onclick="speakBattleWord()" title="発音を聞く">🔊</button>
+                </div>
+
+                <div class="choices-container" id="battle-choices-container"></div>
+
+                <div class="typing-container" id="battle-typing-container" style="display: none;">
+                    <input type="text" id="battle-typing-input" class="typing-input" placeholder="英単語を入力..." autocomplete="off" capitalize="off" spellcheck="false">
+                    <button class="dq-popup-btn" onclick="submitBattleTyping()">回答</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dq-bottom-bar">
+            <button class="dq-menu-btn" onclick="openBattleMenuPopup()">メニュー</button>
+        </div>
+    </div>
+
     <!-- ④ 結果画面 -->
     <div id="result-screen" class="screen" style="overflow-y: auto;">
         <h2 style="color: #7c2d12; margin: 0 0 4px 0; text-align: center; font-size: 1.25rem; flex-shrink: 0;">テスト終了！</h2>
@@ -650,7 +996,6 @@
         <div class="result-box" id="score-text"></div>
         <div id="result-time-text" style="text-align: center; font-weight: bold; color: #c2410c; font-size: 1.3rem; margin-bottom: 6px; font-family: monospace; flex-shrink: 0;"></div>
         
-        <!-- タイムアタック（総合テスト）結果直下のランキング表示エリア（全体＋個人） -->
         <div id="result-ranking-box" style="display: none; flex-direction: column; gap: 6px; margin-bottom: 6px; flex-shrink: 0;">
             <div style="background: #ffedd5; border: 2px solid #fed7aa; border-radius: 10px; padding: 8px;">
                 <div style="font-size: 0.78rem; font-weight: bold; color: #c2410c; margin-bottom: 4px; text-align: center;">👑 全体ランキング (上位5位)</div>
@@ -667,31 +1012,28 @@
             </div>
         </div>
 
-        <!-- アクションボタン群 -->
         <div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; margin-bottom: 6px;">
             <button class="btn primary-btn" id="retry-same-btn" onclick="retryCurrentTest()" style="background-color: #059669; padding: 10px; margin: 0; font-size: 0.9rem;">🔄 もう一度テストする</button>
             <button class="btn primary-btn" id="retry-mistakes-btn" style="display:none; padding: 10px; margin: 0; font-size: 0.9rem;" onclick="startRetryMistakes()">間違えた問題だけ再テスト</button>
             <button class="btn secondary-btn" onclick="showDetailScreen()" style="padding: 10px; margin: 0; font-size: 0.9rem;">📖 今回の単語を見る</button>
         </div>
 
-        <!-- 間違えた単語リスト -->
         <div class="mistake-scroll-box" id="mistake-inline-container" style="border-top: 1px dashed #fed7aa; padding-top: 4px; margin-bottom: 6px;"></div>
 
-        <!-- 下部戻りボタン -->
         <div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">
             <button class="btn" style="padding: 10px; margin: 0; font-size: 0.9rem;" onclick="handleResultBackToChapter()" id="result-back-action-btn">範囲選択に戻る</button>
             <button class="btn back-btn" style="padding: 10px; margin: 0; font-size: 0.9rem;" onclick="showModeSelect()">最初に戻る</button>
         </div>
     </div>
 
-    <!-- ⑤ 単語詳細確認画面 (独立オーバーレイ) -->
+    <!-- ⑤ 単語詳細確認画面 -->
     <div id="detail-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;">今回のテスト単語・結果一覧</h2>
         <div class="scroll-container" id="detail-list" style="margin-bottom: 10px;"></div>
         <button class="btn primary-btn" onclick="hideDetailScreen()">戻る</button>
     </div>
 
-    <!-- ⑤-2 学習前チャプター単語チェック画面 (独立オーバーレイ) -->
+    <!-- ⑤-2 学習前チャプター単語チェック画面 -->
     <div id="vocab-check-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;" id="vocab-check-title">チャプター単語一覧・意味</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">💡 単語をタップすると詳しい意味を見られます</p>
@@ -699,14 +1041,13 @@
         <button class="btn primary-btn" onclick="hideVocabCheckScreen()">戻る</button>
     </div>
 
-    <!-- ⑥ 成績履歴画面 (独立オーバーレイ：600語ごと ➔ 100語ごと) -->
+    <!-- ⑥ 成績履歴画面 (600語ごと ➔ 100語ごと) -->
     <div id="history-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;">単語別アチーブメント・履歴</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">💡 範囲をタップすると100語ごとの一覧がひらきます</p>
         
         <div class="scroll-container" id="history-list" style="margin-bottom: 6px;"></div>
         
-        <!-- データ管理パネル -->
         <div class="data-management-panel" id="data-management-panel">
             <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDataFromFile(event)">
             <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #059669;" onclick="document.getElementById('import-file-input').click()">📥 ローカルファイル（JSON）で復元</button>
@@ -720,7 +1061,7 @@
         <button class="btn primary-btn" onclick="hideHistoryScreen()" style="margin-top: 0;">戻る</button>
     </div>
 
-    <!-- ⑥-2 履歴の範囲内単語一覧表示画面 (独立オーバーレイ) -->
+    <!-- ⑥-2 履歴の範囲内単語一覧表示画面 -->
     <div id="history-group-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;" id="history-group-title">単語一覧・履歴</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">💡 単語をタップすると詳しい意味を見られます</p>
@@ -728,12 +1069,47 @@
         <button class="btn primary-btn" onclick="hideHistoryGroupScreen()">戻る</button>
     </div>
 
-    <!-- ⑧ 達成率ランキング画面 (独立オーバーレイ) -->
+    <!-- ⑧ 達成率ランキング画面 -->
     <div id="ranking-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;">🏆 達成率ランキング</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">全プレイヤーのトータル達成率リアルタイム順位</p>
         <div class="scroll-container" id="ranking-list" style="margin-bottom: 10px;"></div>
         <button class="btn primary-btn" onclick="hideRankingScreen()">戻る</button>
+    </div>
+
+    <!-- ⑨ マイページ画面 -->
+    <div id="mypage-screen" class="overlay-screen" style="overflow-y: auto;">
+        <h2 style="color: #7c2d12; margin-top: 0;">👤 マイページ</h2>
+        <div class="mypage-card">
+            <div class="mypage-row">
+                <span class="mypage-label">自分のID</span>
+                <span class="mypage-val" id="mypage-id-val">ゲスト</span>
+            </div>
+            <div class="mypage-row">
+                <span class="mypage-label">現在のレベル</span>
+                <span class="mypage-val" id="mypage-level-val" style="color: #c2410c;">Lv.1</span>
+            </div>
+            <div class="mypage-row">
+                <span class="mypage-label">次のレベルまで</span>
+                <span class="mypage-val" id="mypage-next-pt-val">550 pt</span>
+            </div>
+            <div class="mypage-row">
+                <span class="mypage-label">総ポイント数</span>
+                <span class="mypage-val" id="mypage-total-pt-val">0 pt</span>
+            </div>
+            <div class="mypage-row">
+                <span class="mypage-label">達成率</span>
+                <span class="mypage-val" id="mypage-rate-val">0.0%</span>
+            </div>
+        </div>
+
+        <div class="mypage-card">
+            <div class="mypage-label" style="font-size: 0.9rem;">💬 一言コメント（いつでも変更可能）</div>
+            <input type="text" id="mypage-comment-input" class="comment-input" maxlength="40" placeholder="一言コメントを入力（最大40文字）">
+            <button class="btn primary-btn" style="padding: 10px; margin-bottom: 0; font-size: 0.9rem;" onclick="saveMyPageComment()">一言コメントを保存</button>
+        </div>
+
+        <button class="btn primary-btn" onclick="hideMyPageScreen()" style="margin-top: auto;">戻る</button>
     </div>
 
     <!-- ⑦ 単語詳細ポップアップモーダル -->
@@ -746,7 +1122,25 @@
     </div>
 </div>
 
-<!-- 汎用カスタムダイアログ（入力・確認・保存場所通知用） -->
+<!-- バトルメニューポップアップ -->
+<div id="battle-menu-popup" class="battle-popup-backdrop">
+    <div class="battle-popup-box">
+        <div class="battle-popup-title">メニュー</div>
+        <button class="dq-popup-btn" onclick="resumeFromBattleMenu()">バトルに戻る</button>
+        <button class="dq-popup-btn" onclick="exitBattleToHome()">トップに戻る</button>
+    </div>
+</div>
+
+<!-- GAME OVER ポップアップ -->
+<div id="battle-gameover-popup" class="battle-popup-backdrop">
+    <div class="battle-popup-box">
+        <div class="battle-popup-title gameover">GAME OVER</div>
+        <button class="dq-popup-btn" onclick="restartBattleNew()">もう一度バトルする</button>
+        <button class="dq-popup-btn" onclick="exitBattleToHome()">トップに戻る</button>
+    </div>
+</div>
+
+<!-- 汎用カスタムダイアログ -->
 <div id="custom-dialog" class="custom-dialog-backdrop">
     <div class="custom-dialog-box">
         <div id="custom-dialog-msg" class="custom-dialog-msg"></div>
@@ -758,6 +1152,9 @@
 <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwe0n48291Ot7hSTrsXlZfnPzTMbTXxnJ-rETAol95dJl82ky9gIk_ayhb-pxboUzLF/exec";
     const DEFAULT_GUEST_ID = "ゲスト";
+    const POINTS_PER_LEVEL = 550;
+    const MAX_LEVEL = 46;
+    const BOSS_MAX_HP = 500;
     
     let featuredTimeAttackRange = "1-50";
     let isFromLobby = false;
@@ -766,6 +1163,22 @@
     let testElapsedSeconds = 0;
     let timerInterval = null;
     let lastTestRecord = null;
+    let countdownTimer = null;
+
+    let battleState = {
+        active: false,
+        paused: false,
+        bossHp: BOSS_MAX_HP,
+        playerHp: 135,
+        playerMaxHp: 135,
+        currentWord: null,
+        currentType: 'ja_choice',
+        timeLimit: 10.0,
+        qStartTime: 0,
+        pausedElapsed: 0,
+        tickTimer: null,
+        locked: false
+    };
 
     function formatStopwatchTime(totalSeconds) {
         const mins = Math.floor(totalSeconds / 60);
@@ -886,6 +1299,35 @@
         return (localStorage.getItem('vocab_current_user') || DEFAULT_GUEST_ID).trim();
     }
 
+    function getMyComment() {
+        const map = getWordHistoryMap();
+        return String(map._comment || "");
+    }
+
+    async function saveMyPageComment() {
+        const input = document.getElementById('mypage-comment-input');
+        const val = input ? input.value.trim() : "";
+        const map = getWordHistoryMap();
+        map._comment = val;
+        saveWordHistoryMap(map);
+        await showCustomAlert("一言コメントを保存しました！");
+    }
+
+    function showMyPageScreen() {
+        const stats = getTotalPointsAndLevel();
+        document.getElementById('mypage-id-val').innerText = getCurrentUser();
+        document.getElementById('mypage-level-val').innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''}`;
+        document.getElementById('mypage-next-pt-val').innerText = stats.level >= MAX_LEVEL ? 'MAX達成！' : `${stats.nextLevelNeedPt} pt`;
+        document.getElementById('mypage-total-pt-val').innerText = `${stats.totalPoints} pt`;
+        document.getElementById('mypage-rate-val').innerText = `${stats.rate.toFixed(1)}%`;
+        document.getElementById('mypage-comment-input').value = getMyComment();
+        document.getElementById('mypage-screen').style.display = 'flex';
+    }
+
+    function hideMyPageScreen() {
+        document.getElementById('mypage-screen').style.display = 'none';
+    }
+
     async function ensureInitialUser() {
         let user = localStorage.getItem('vocab_current_user');
         if (!user) {
@@ -915,7 +1357,23 @@
         return `${url}${sep}_t=${Date.now()}`;
     }
 
-    // Settingsシートから B2:セリフ / B3:注目範囲 / B4:トップ画像URL / B5:結果画面画像URL を取得
+    function applyBattleBossImage(url) {
+        const bossImg = document.getElementById('battle-boss-img');
+        const bossEmoji = document.getElementById('battle-boss-emoji');
+        if (!bossImg) return;
+        if (url) {
+            bossImg.src = withCacheBust(url);
+            bossImg.onload = () => {
+                bossImg.style.display = 'block';
+                if (bossEmoji) bossEmoji.style.display = 'none';
+            };
+            bossImg.onerror = () => {
+                bossImg.style.display = 'none';
+                if (bossEmoji) bossEmoji.style.display = 'block';
+            };
+        }
+    }
+
     async function fetchAppSettings() {
         if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
         try {
@@ -946,6 +1404,9 @@
                         img.src = bustResultUrl;
                         img.style.display = 'block';
                     });
+                    applyBattleBossImage(data.resultMikanImageUrl);
+                } else if (data && data.homeMikanImageUrl) {
+                    applyBattleBossImage(data.homeMikanImageUrl);
                 }
             }
         } catch (err) {
@@ -953,8 +1414,7 @@
         }
     }
 
-    // 自分だけのタイムアタック記録（50語範囲ごとに上位5位まで）の保存・取得
-    function recordPersonalTimeAttack(rangeKey, scoreVal, totalVal, timeSecondsVal) {
+    function recordPersonalTimeAttack(rangeKey, scoreVal, totalVal, timeSecondsVal, commentVal = "") {
         const map = getWordHistoryMap();
         if (!map._timeAttackRecords) {
             map._timeAttackRecords = {};
@@ -967,6 +1427,7 @@
             score: scoreVal,
             total: totalVal,
             timeSeconds: Number(timeSecondsVal.toFixed(2)),
+            comment: commentVal,
             recordedAt: Date.now()
         };
 
@@ -1016,15 +1477,19 @@
             }
 
             const dateStr = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
+            const cText = r.comment ? `💬 ${r.comment}` : '';
 
             div.innerHTML = `
-                <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
-                    <span class="rank-medal-col">${medal}</span>
-                    <span class="rank-num-col">${rankNumStr}</span>
-                    <span>${getCurrentUser()}</span>
-                    ${dateStr ? `<span style="font-size: 0.72rem; color: #78716c; font-weight: normal; margin-left: 4px;">(${dateStr})</span>` : ''}
+                <div class="rank-top-row">
+                    <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
+                        <span class="rank-medal-col">${medal}</span>
+                        <span class="rank-num-col">${rankNumStr}</span>
+                        <span>${getCurrentUser()}</span>
+                        ${dateStr ? `<span style="font-size: 0.72rem; color: #78716c; font-weight: normal; margin-left: 4px;">(${dateStr})</span>` : ''}
+                    </div>
+                    <div style="color: #92400e; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
                 </div>
-                <div style="color: #92400e; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
+                ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
             `;
             listContainer.appendChild(div);
         });
@@ -1064,7 +1529,8 @@
                                 username: currentUser,
                                 score: localBest.score,
                                 total: localBest.total,
-                                timeSeconds: localBest.timeSeconds
+                                timeSeconds: localBest.timeSeconds,
+                                comment: localBest.comment || getMyComment()
                             };
                         }
                     }
@@ -1092,13 +1558,18 @@
                         div.classList.add('highlight-user');
                     }
 
+                    const cText = r.comment ? `💬 ${r.comment}` : '';
+
                     div.innerHTML = `
-                        <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
-                            <span class="rank-medal-col">${medal}</span>
-                            <span class="rank-num-col">${rankNumStr}</span>
-                            <span>${r.username}</span>
+                        <div class="rank-top-row">
+                            <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
+                                <span class="rank-medal-col">${medal}</span>
+                                <span class="rank-num-col">${rankNumStr}</span>
+                                <span>${r.username}</span>
+                            </div>
+                            <div style="color: #c2410c; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
                         </div>
-                        <div style="color: #c2410c; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
+                        ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
                     `;
                     listContainer.appendChild(div);
                 });
@@ -1108,7 +1579,7 @@
         }
     }
 
-    async function sendTestResultToGAS(testRange, score, total, timeSeconds) {
+    async function sendTestResultToGAS(testRange, score, total, timeSeconds, comment = "") {
         const user = getCurrentUser();
         if (user === DEFAULT_GUEST_ID) return;
         if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
@@ -1121,7 +1592,8 @@
                 testRange: testRange,
                 score: score,
                 total: total,
-                timeSeconds: timeSeconds
+                timeSeconds: timeSeconds,
+                comment: comment
             };
             await fetch(GAS_WEB_APP_URL, {
                 method: "POST",
@@ -1185,7 +1657,7 @@
 
     function hasWordData(mapObj) {
         if (!mapObj || typeof mapObj !== 'object') return false;
-        const keys = Object.keys(mapObj).filter(k => k !== '_updatedAt' && k !== '_timeAttackRecords');
+        const keys = Object.keys(mapObj).filter(k => k !== '_updatedAt' && k !== '_timeAttackRecords' && k !== '_comment');
         return keys.length > 0;
     }
 
@@ -1410,9 +1882,11 @@
                 wordsData.forEach(w => {
                     pts += getWordCorrectPoints(map[w.english]);
                 });
-                const maxPts = wordsData.length * 11;
+                const maxPts = Math.max(1, wordsData.length * 11);
                 const rateVal = Math.min(100, (pts / maxPts) * 100);
-                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts });
+                const level = Math.min(MAX_LEVEL, Math.floor(pts / POINTS_PER_LEVEL) + 1);
+                const comment = String((map && map._comment) || "");
+                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts, level: level, comment: comment });
             });
 
             ranking.sort((a, b) => b.rateVal - a.rateVal || b.pts - a.pts);
@@ -1435,13 +1909,19 @@
                     div.classList.add('highlight-user');
                 }
 
+                const cText = r.comment ? `💬 ${r.comment}` : '';
+
                 div.innerHTML = `
-                    <div class="rank-left-group" style="font-weight:bold; font-size:1.05rem;">
-                        <span class="rank-medal-col">${medal}</span>
-                        <span class="rank-num-col">${rankNumStr}</span>
-                        <span>${r.name}</span>
+                    <div class="rank-top-row">
+                        <div class="rank-left-group" style="font-weight:bold; font-size:0.98rem;">
+                            <span class="rank-medal-col">${medal}</span>
+                            <span class="rank-num-col">${rankNumStr}</span>
+                            <span>${r.name}</span>
+                            <span style="font-size:0.78rem; color:#0d9488; margin-left:4px;">Lv.${r.level}</span>
+                        </div>
+                        <div style="font-weight:bold; color:#c2410c;">${r.rateStr}% (${r.pts} pt)</div>
                     </div>
-                    <div style="font-weight:bold; color:#c2410c;">${r.rateStr}% (${r.pts} pt)</div>
+                    ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
                 `;
                 listContainer.appendChild(div);
             });
@@ -3827,6 +4307,20 @@
         return points;
     }
 
+    function getTotalPointsAndLevel() {
+        const map = getWordHistoryMap();
+        let totalPoints = 0;
+        wordsData.forEach(w => {
+            totalPoints += getWordCorrectPoints(map[w.english]);
+        });
+        const maxPossiblePoints = Math.max(1, wordsData.length * 11);
+        const rate = Math.min(100, (totalPoints / maxPossiblePoints) * 100);
+        const level = Math.min(MAX_LEVEL, Math.floor(totalPoints / POINTS_PER_LEVEL) + 1);
+        const nextLevelThreshold = level * POINTS_PER_LEVEL;
+        const nextLevelNeedPt = Math.max(0, nextLevelThreshold - totalPoints);
+        return { totalPoints, rate, level, nextLevelNeedPt };
+    }
+
     function calcChapterAchievement(wordsInChapter) {
         if (!wordsInChapter || wordsInChapter.length === 0) return { rate: 0, learnedRatio: "未学習" };
         const map = getWordHistoryMap();
@@ -3852,21 +4346,16 @@
 
     function updateOverallStats() {
         if (wordsData.length === 0) return;
-        const map = getWordHistoryMap();
-        let totalPoints = 0;
-
-        wordsData.forEach(w => {
-            const hObj = map[w.english];
-            if (hObj) totalPoints += getWordCorrectPoints(hObj);
-        });
-
-        const maxPossiblePoints = wordsData.length * 11;
-        const overallRate = Math.min(100, (totalPoints / maxPossiblePoints) * 100);
-        document.getElementById('total-achievement-text').innerText = `${overallRate.toFixed(1)}%`;
+        const stats = getTotalPointsAndLevel();
+        document.getElementById('total-achievement-text').innerText = `${stats.rate.toFixed(1)}%`;
+        const lvSummary = document.getElementById('home-level-summary');
+        if (lvSummary) {
+            lvSummary.innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''} (${stats.totalPoints} pt / 次まであと ${stats.nextLevelNeedPt} pt)`;
+        }
 
         const minWidth = 65;
         const maxWidth = 195;
-        const stepRate = Math.floor(overallRate / 5) * 5;
+        const stepRate = Math.floor(stats.rate / 5) * 5;
         const dynamicWidth = Math.round(minWidth + (maxWidth - minWidth) * (stepRate / 100));
         
         const mikanImg = document.getElementById('home-mikan-img');
@@ -3874,6 +4363,474 @@
             mikanImg.style.width = `${dynamicWidth}px`;
             mikanImg.style.height = 'auto';
         }
+    }
+
+    // === ミカン星人討伐バトル ===
+    function getBattleStatsForLevel(level) {
+        const playerMaxHp = 135 + (level - 1) * 5;
+        const baseDamage = 12 + (level - 1) * 0.6;
+        const enemyDamage = Math.max(12, Math.round(28 - (level - 1) * 0.5));
+        return { playerMaxHp, baseDamage, enemyDamage };
+    }
+
+    function setBattleDarkTheme(enabled) {
+        const container = document.querySelector('.container');
+        const header = document.getElementById('common-app-header');
+        const subTitle = document.getElementById('sub-title');
+        const userBar = document.getElementById('common-user-status-bar');
+
+        if (enabled) {
+            document.body.classList.add('battle-dark-bg');
+            if (container) container.classList.add('dq-battle-mode');
+            if (header) header.style.display = 'none';
+            if (subTitle) subTitle.style.display = 'none';
+            if (userBar) userBar.style.display = 'none';
+        } else {
+            document.body.classList.remove('battle-dark-bg');
+            if (container) container.classList.remove('dq-battle-mode');
+            if (header) header.style.display = 'block';
+            if (userBar) userBar.style.display = 'flex';
+        }
+    }
+
+    function hideBattlePopups() {
+        document.getElementById('battle-menu-popup').style.display = 'none';
+        document.getElementById('battle-gameover-popup').style.display = 'none';
+    }
+
+    function stopBattleTimer() {
+        if (battleState.tickTimer) {
+            clearInterval(battleState.tickTimer);
+            battleState.tickTimer = null;
+        }
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+    }
+
+    function triggerBossShake() {
+        const wrap = document.getElementById('battle-boss-sprite-wrap');
+        if (!wrap) return;
+        wrap.classList.remove('shake-boss');
+        void wrap.offsetWidth;
+        wrap.classList.add('shake-boss');
+        setTimeout(() => wrap.classList.remove('shake-boss'), 500);
+    }
+
+    function triggerPlayerSideShake() {
+        const area = document.getElementById('battle-player-side-area');
+        if (!area) return;
+        area.classList.remove('shake-player');
+        void area.offsetWidth;
+        area.classList.add('shake-player');
+        setTimeout(() => area.classList.remove('shake-player'), 500);
+    }
+
+    function playCountdownBeep(isGo = false) {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + (isGo ? 0.25 : 0.14));
+            osc.start(now);
+            osc.stop(now + (isGo ? 0.25 : 0.14));
+        } catch(e) {}
+    }
+
+    function playHitDamageSound() {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.24);
+        } catch(e) {}
+    }
+
+    function playPlayerHurtSound() {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.linearRampToValueAtTime(85, now + 0.35);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
+        } catch(e) {}
+    }
+
+    function openBattleScreen() {
+        getAudioContext();
+        stopLiveTimer();
+        stopBattleTimer();
+        hideBattlePopups();
+
+        const stats = getTotalPointsAndLevel();
+        const bStats = getBattleStatsForLevel(stats.level);
+
+        battleState.active = false;
+        battleState.paused = false;
+        battleState.locked = true;
+        battleState.playerMaxHp = bStats.playerMaxHp;
+        battleState.bossHp = BOSS_MAX_HP;
+        battleState.playerHp = bStats.playerMaxHp;
+        battleState.pausedElapsed = 0;
+
+        const homeImg = document.getElementById('home-mikan-img');
+        const bossImg = document.getElementById('battle-boss-img');
+        if (bossImg && homeImg && homeImg.src && !bossImg.src) {
+            applyBattleBossImage(homeImg.src);
+        }
+
+        document.getElementById('battle-active-area').style.display = 'none';
+        document.getElementById('battle-ready-area').style.display = 'flex';
+        document.getElementById('battle-start-btn').style.display = 'inline-block';
+        document.getElementById('battle-countdown-text').innerText = "残り 10.0秒";
+
+        const cdText = document.getElementById('battle-countdown-display');
+        cdText.style.fontSize = '1.15rem';
+        cdText.innerText = "みかん星人が あらわれた！";
+
+        switchScreen('battle-screen');
+        setBattleDarkTheme(true);
+        updateBattleHpUI();
+    }
+
+    function beginBattleCountdown() {
+        getAudioContext();
+        stopBattleTimer();
+        document.getElementById('battle-start-btn').style.display = 'none';
+
+        let count = 3;
+        const cdText = document.getElementById('battle-countdown-display');
+        cdText.style.fontSize = '3.2rem';
+        cdText.innerText = String(count);
+        playCountdownBeep(false);
+
+        countdownTimer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                cdText.innerText = String(count);
+                playCountdownBeep(false);
+            } else {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+                cdText.innerText = "GO!";
+                playCountdownBeep(true);
+                setTimeout(() => {
+                    document.getElementById('battle-ready-area').style.display = 'none';
+                    document.getElementById('battle-active-area').style.display = 'flex';
+                    battleState.active = true;
+                    nextBattleQuestion();
+                }, 350);
+            }
+        }, 800);
+    }
+
+    function openBattleMenuPopup() {
+        if (battleState.active && !battleState.paused && !battleState.locked) {
+            battleState.paused = true;
+            battleState.pausedElapsed = (Date.now() - battleState.qStartTime) / 1000;
+            if (battleState.tickTimer) {
+                clearInterval(battleState.tickTimer);
+                battleState.tickTimer = null;
+            }
+        }
+        document.getElementById('battle-menu-popup').style.display = 'flex';
+    }
+
+    function resumeFromBattleMenu() {
+        document.getElementById('battle-menu-popup').style.display = 'none';
+        if (battleState.active && battleState.paused && !battleState.locked) {
+            battleState.paused = false;
+            battleState.qStartTime = Date.now() - battleState.pausedElapsed * 1000;
+            runBattleTickLoop();
+        }
+    }
+
+    function restartBattleNew() {
+        hideBattlePopups();
+        openBattleScreen();
+    }
+
+    function exitBattleToHome() {
+        stopBattleTimer();
+        hideBattlePopups();
+        battleState.active = false;
+        battleState.paused = false;
+        setBattleDarkTheme(false);
+        showModeSelect();
+    }
+
+    function updateBattleHpUI() {
+        const bossHpVal = Math.max(0, Math.ceil(battleState.bossHp));
+        const playerHpVal = Math.max(0, Math.ceil(battleState.playerHp));
+        const ratio = battleState.playerMaxHp > 0 ? (playerHpVal / battleState.playerMaxHp) : 0;
+
+        document.getElementById('boss-hp-text').innerText = `HP：${bossHpVal}`;
+        document.getElementById('player-battle-name').innerText = getCurrentUser();
+
+        const playerBox = document.getElementById('battle-player-status');
+        const playerHpText = document.getElementById('player-hp-text');
+        playerHpText.innerText = `HP：${playerHpVal}`;
+
+        playerBox.classList.remove('hp-low', 'hp-zero');
+        if (playerHpVal <= 0) {
+            playerBox.classList.add('hp-zero');
+        } else if (ratio <= 0.35) {
+            playerBox.classList.add('hp-low');
+        }
+    }
+
+    function speakBattleWord() {
+        if (battleState.currentWord) {
+            speakWord(battleState.currentWord.english);
+        }
+    }
+
+    function nextBattleQuestion() {
+        if (!battleState.active) return;
+        stopBattleTimer();
+        battleState.locked = false;
+        battleState.paused = false;
+        battleState.pausedElapsed = 0;
+
+        const w = wordsData[Math.floor(Math.random() * wordsData.length)];
+        const types = ['ja_choice', 'en_choice', 'en_typing'];
+        const type = types[Math.floor(Math.random() * types.length)];
+
+        battleState.currentWord = w;
+        battleState.currentType = type;
+        battleState.timeLimit = (type === 'en_typing') ? 15.0 : 10.0;
+        battleState.qStartTime = Date.now();
+
+        document.getElementById('battle-feedback').innerText = "";
+        document.getElementById('battle-feedback').className = "feedback-banner";
+
+        const badge = document.getElementById('battle-type-badge');
+        const speakerBtn = document.getElementById('battle-speaker-btn');
+        const choicesContainer = document.getElementById('battle-choices-container');
+        const typingContainer = document.getElementById('battle-typing-container');
+
+        choicesContainer.style.display = 'none';
+        typingContainer.style.display = 'none';
+
+        if (type === 'ja_choice') {
+            badge.innerText = "和訳 4択 (10秒)";
+            document.getElementById('battle-question-text').innerText = w.english;
+            speakerBtn.style.display = 'flex';
+            speakWord(w.english);
+
+            choicesContainer.style.display = 'flex';
+            const dummies = wordsData
+                .filter(item => item.japanese !== w.japanese)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(item => item.japanese);
+            const choices = [...dummies, w.japanese].sort(() => Math.random() - 0.5);
+            choicesContainer.innerHTML = '';
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = choice;
+                btn.onclick = () => handleBattleChoice(btn, choice, w.japanese);
+                choicesContainer.appendChild(btn);
+            });
+        } else if (type === 'en_choice') {
+            badge.innerText = "英訳 4択 (10秒)";
+            document.getElementById('battle-question-text').innerText = w.detail;
+            speakerBtn.style.display = 'none';
+
+            choicesContainer.style.display = 'flex';
+            const dummies = wordsData
+                .filter(item => item.english !== w.english)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(item => item.english);
+            const choices = [...dummies, w.english].sort(() => Math.random() - 0.5);
+            choicesContainer.innerHTML = '';
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = choice;
+                btn.onclick = () => handleBattleChoice(btn, choice, w.english);
+                choicesContainer.appendChild(btn);
+            });
+        } else {
+            badge.innerText = "英訳 タイピング (15秒)";
+            document.getElementById('battle-question-text').innerText = w.detail;
+            speakerBtn.style.display = 'none';
+
+            typingContainer.style.display = 'flex';
+            const input = document.getElementById('battle-typing-input');
+            input.value = w.english.charAt(0);
+            setTimeout(() => {
+                if (battleState.active && !battleState.locked && !battleState.paused) {
+                    input.focus();
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+            }, 80);
+        }
+
+        runBattleTickLoop();
+    }
+
+    function runBattleTickLoop() {
+        const limit = battleState.timeLimit;
+        const textEl = document.getElementById('battle-countdown-text');
+        const initElapsed = (Date.now() - battleState.qStartTime) / 1000;
+        textEl.innerText = `残り ${Math.max(0, limit - initElapsed).toFixed(1)}秒`;
+
+        if (battleState.tickTimer) clearInterval(battleState.tickTimer);
+        battleState.tickTimer = setInterval(() => {
+            if (!battleState.active || battleState.locked || battleState.paused) return;
+            const elapsed = (Date.now() - battleState.qStartTime) / 1000;
+            const remain = Math.max(0, limit - elapsed);
+            textEl.innerText = `残り ${remain.toFixed(1)}秒`;
+
+            if (remain <= 0) {
+                handleBattleTimeout();
+            }
+        }, 80);
+    }
+
+    function handleBattleChoice(btn, selected, correct) {
+        if (!battleState.active || battleState.locked || battleState.paused) return;
+        const elapsed = (Date.now() - battleState.qStartTime) / 1000;
+        if (elapsed > battleState.timeLimit) {
+            handleBattleTimeout();
+            return;
+        }
+        battleState.locked = true;
+        stopBattleTimer();
+
+        document.querySelectorAll('#battle-choices-container .choice-btn').forEach(b => b.disabled = true);
+        const isCorrect = (selected === correct);
+        if (isCorrect) {
+            btn.classList.add('correct');
+            resolveBattleCorrect(elapsed);
+        } else {
+            btn.classList.add('incorrect');
+            document.querySelectorAll('#battle-choices-container .choice-btn').forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+            resolveBattleMistake(`不正解 (正解:${correct})`);
+        }
+    }
+
+    function submitBattleTyping() {
+        if (!battleState.active || battleState.locked || battleState.paused) return;
+        const elapsed = (Date.now() - battleState.qStartTime) / 1000;
+        if (elapsed > battleState.timeLimit) {
+            handleBattleTimeout();
+            return;
+        }
+        battleState.locked = true;
+        stopBattleTimer();
+
+        const input = document.getElementById('battle-typing-input');
+        const userAns = input.value.trim().toLowerCase();
+        const correctAns = battleState.currentWord.english.trim().toLowerCase();
+
+        if (userAns === correctAns) {
+            resolveBattleCorrect(elapsed);
+        } else {
+            resolveBattleMistake(`不正解 (正解:${battleState.currentWord.english})`);
+        }
+    }
+
+    function handleBattleTimeout() {
+        if (!battleState.active || battleState.locked || battleState.paused) return;
+        battleState.locked = true;
+        stopBattleTimer();
+        document.querySelectorAll('#battle-choices-container .choice-btn').forEach(b => b.disabled = true);
+        resolveBattleMistake(`時間切れ (正解:${battleState.currentWord.english})`);
+    }
+
+    function resolveBattleCorrect(elapsedSec) {
+        const stats = getTotalPointsAndLevel();
+        const bStats = getBattleStatsForLevel(stats.level);
+        const speedRatio = Math.max(0, Math.min(1, 1 - (elapsedSec / battleState.timeLimit)));
+        const dmg = Math.max(5, Math.round(bStats.baseDamage * (1 + speedRatio * 0.6)));
+
+        battleState.bossHp = Math.max(0, battleState.bossHp - dmg);
+        recordWordResult(battleState.currentWord.english, battleState.currentType, true);
+        if (battleState.currentType !== 'ja_choice') {
+            speakWord(battleState.currentWord.english);
+        }
+        playHitDamageSound();
+        triggerBossShake();
+
+        const fb = document.getElementById('battle-feedback');
+        fb.innerText = `${dmg}ダメージ！`;
+        fb.className = "feedback-banner correct-text";
+
+        updateBattleHpUI();
+        checkBattleOutcome();
+    }
+
+    function resolveBattleMistake(msg) {
+        const stats = getTotalPointsAndLevel();
+        const bStats = getBattleStatsForLevel(stats.level);
+        const dmg = bStats.enemyDamage;
+
+        battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
+        recordWordResult(battleState.currentWord.english, battleState.currentType, false);
+        playPlayerHurtSound();
+        triggerPlayerSideShake();
+
+        const fb = document.getElementById('battle-feedback');
+        fb.innerText = `${msg} / -${dmg}`;
+        fb.className = "feedback-banner incorrect-text";
+
+        updateBattleHpUI();
+        checkBattleOutcome();
+    }
+
+    function checkBattleOutcome() {
+        if (battleState.bossHp <= 0) {
+            battleState.active = false;
+            stopBattleTimer();
+            playVictoryFanfare();
+            document.getElementById('battle-feedback').innerText = "みかん星人をたおした！";
+            document.getElementById('battle-feedback').className = "feedback-banner correct-text";
+            setTimeout(() => {
+                if (!battleState.active) exitBattleToHome();
+            }, 1300);
+            return;
+        }
+
+        if (battleState.playerHp <= 0) {
+            battleState.active = false;
+            stopBattleTimer();
+            document.getElementById('battle-gameover-popup').style.display = 'flex';
+            return;
+        }
+
+        setTimeout(() => {
+            if (battleState.active && !battleState.paused) nextBattleQuestion();
+        }, 900);
     }
 
     function toggleDataManagementPanel() {
@@ -4006,6 +4963,10 @@
     }
 
     function switchScreen(screenId) {
+        if (screenId !== 'battle-screen') {
+            setBattleDarkTheme(false);
+            hideBattlePopups();
+        }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(screenId).classList.add('active');
 
@@ -4022,21 +4983,20 @@
         if (screenId === 'mode-screen') {
             mainTitle.innerText = "mikan-seijin";
             mainTitle.style.fontSize = "1.8rem";
-            mainTitle.style.fontWeight = "bold";
-            mainTitle.style.color = "#7c2d12";
             subTitle.innerText = "英単語アプリ (LEAP)";
             subTitle.style.display = "block";
-        } else {
+        } else if (screenId !== 'battle-screen') {
             mainTitle.innerText = "mikan-seijin";
             mainTitle.style.fontSize = "1.2rem";
-            mainTitle.style.fontWeight = "bold";
-            mainTitle.style.color = "#7c2d12";
             subTitle.style.display = "none";
         }
     }
 
     function showModeSelect() {
         stopLiveTimer();
+        stopBattleTimer();
+        setBattleDarkTheme(false);
+        hideBattlePopups();
         document.getElementById('current-user-display').innerText = `ログイン中: ${getCurrentUser()}`;
         updateOverallStats();
         switchScreen('mode-screen');
@@ -4047,7 +5007,6 @@
         return parseInt(parts[0], 10) || 1;
     }
 
-    // 400語ごとの大ブロック一覧を構築するヘルパー
     function getBlocks400() {
         const block50List = [...new Set(wordsData.map(w => w.test))];
         const groups = {};
@@ -4079,7 +5038,6 @@
             });
     }
 
-    // ① 学習モード入口：400語ごとの範囲選択画面（ここだけ「モード選択に戻る」）
     function selectMode(mode) {
         getAudioContext();
         currentMode = mode;
@@ -4112,7 +5070,6 @@
         switchScreen('chapter-screen');
     }
 
-    // ② 400語ブロック内の50語ごとの範囲選択画面（「範囲選択に戻る」で400語一覧へ）
     function show50RangesInBlock400(block400Label) {
         currentMode = 'learn';
         isFromLobby = false;
@@ -4197,7 +5154,6 @@
         startTestQuiz(currentChapterOrRange);
     }
 
-    // ③ 50語範囲内の10語ごとのチャプター選択画面（「範囲選択に戻る」で50語一覧へ）
     function showSubChapters(range) {
         currentMode = 'learn';
         isFromLobby = false;
@@ -4419,7 +5375,7 @@
                 .slice(0, 3)
                 .map(w => w.english);
 
-            const choices = [...dummies, q.english].sort(() => Math.random() - 0.5);
+            const choices = [...dummies, w.english].sort(() => Math.random() - 0.5);
             choicesContainer.innerHTML = '';
             choices.forEach(choice => {
                 const btn = document.createElement('button');
@@ -4528,24 +5484,39 @@
         if (currentMode === 'test' && currentQuestions.length === 20 && testStartTime > 0) {
             testElapsedSeconds = (Date.now() - testStartTime) / 1000;
 
+            let sessionComment = getMyComment();
+            if (getCurrentUser() !== DEFAULT_GUEST_ID) {
+                const customC = await showCustomPrompt(
+                    "タイムアタック記録用の一言コメントを入力・変更できます：",
+                    sessionComment,
+                    true
+                );
+                if (customC !== null) {
+                    sessionComment = customC;
+                }
+            }
+
             const personalResult = recordPersonalTimeAttack(
                 currentChapterOrRange,
                 score,
                 currentQuestions.length,
-                testElapsedSeconds
+                testElapsedSeconds,
+                sessionComment
             );
 
             lastTestRecord = {
                 username: getCurrentUser(),
                 score: personalResult.currentRecord.score,
-                timeSeconds: personalResult.currentRecord.timeSeconds
+                timeSeconds: personalResult.currentRecord.timeSeconds,
+                comment: sessionComment
             };
 
             await sendTestResultToGAS(
                 currentChapterOrRange,
                 personalResult.bestRecord.score,
                 personalResult.bestRecord.total,
-                personalResult.bestRecord.timeSeconds
+                personalResult.bestRecord.timeSeconds,
+                sessionComment
             );
         } else {
             testElapsedSeconds = 0;
@@ -4556,6 +5527,10 @@
 
     document.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
+            if (battleState.active && !battleState.locked && !battleState.paused && battleState.currentType === 'en_typing') {
+                submitBattleTyping();
+                return;
+            }
             const typingContainer = document.getElementById('typing-container');
             if (typingContainer && typingContainer.style.display !== 'none') {
                 submitTypingAnswer();
@@ -4726,7 +5701,6 @@
         document.getElementById('vocab-check-screen').style.display = 'none';
     }
 
-    // ① 履歴トップ：600語ごとの大ブロック一覧
     function showHistoryScreen() {
         getAudioContext();
         const listContainer = document.getElementById('history-list');
@@ -4772,7 +5746,6 @@
         document.getElementById('history-screen').style.display = 'flex';
     }
 
-    // ② 600語ブロック内の100語ごとの一覧
     function showHistory100Groups(blockLabel, blockWords) {
         const listContainer = document.getElementById('history-list');
         listContainer.innerHTML = '';
