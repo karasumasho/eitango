@@ -163,6 +163,14 @@
         margin-top: 4px;
         margin-bottom: 2px;
     }
+    .home-mikan-speech-plain {
+        font-size: 0.95rem;
+        font-weight: bold;
+        color: #c2410c;
+        margin-bottom: 4px;
+        text-align: center;
+        max-width: 95%;
+    }
     .mikan-speech-text {
         font-size: 0.92rem;
         font-weight: bold;
@@ -320,11 +328,11 @@
         color: white;
         border: none;
         border-radius: 50%;
-        width: 32px;
-        height: 32px;
-        font-size: 0.95rem;
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
         cursor: pointer;
-        margin-top: 6px;
+        margin-top: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -391,29 +399,46 @@
     .dq-top-row {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        gap: 8px;
+        align-items: center;
+        gap: 6px;
         flex-shrink: 0;
+    }
+    .dq-boss-hp-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
     .dq-boss-text-box {
         background-color: #09090b;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 6px 10px;
+        padding: 5px 9px;
         color: #ffffff;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: bold;
-        line-height: 1.35;
+        line-height: 1.3;
         text-align: left;
+    }
+    .dmg-popup-boss {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #facc15;
+        line-height: 1;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    .dmg-popup-boss.show {
+        opacity: 1;
     }
     .dq-timer-box {
         background-color: #09090b;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 6px 10px;
+        padding: 5px 9px;
         color: #ffffff;
         font-family: monospace;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: bold;
         white-space: nowrap;
         text-align: right;
@@ -423,38 +448,52 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 78px;
-        max-height: 92px;
-        margin: 4px 0;
+        min-height: 102px;
+        max-height: 112px;
+        margin: 2px 0;
         flex-shrink: 0;
     }
     .battle-boss-img {
-        width: 78px;
-        height: 78px;
+        width: 100px;
+        height: 100px;
         object-fit: contain;
         border-radius: 8px;
     }
     .battle-boss-emoji {
-        font-size: 2.8rem;
+        font-size: 3.4rem;
         line-height: 1;
     }
     .dq-player-right-wrap {
         display: flex;
         justify-content: flex-end;
-        margin-bottom: 6px;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
         flex-shrink: 0;
+    }
+    .dmg-popup-player {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #f87171;
+        line-height: 1;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    .dmg-popup-player.show {
+        opacity: 1;
     }
     .dq-player-text-box {
         background-color: #09090b;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 6px 10px;
+        padding: 5px 9px;
         color: #ffffff;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: bold;
-        line-height: 1.35;
+        line-height: 1.3;
         text-align: left;
-        min-width: 120px;
+        min-width: 110px;
         transition: color 0.25s ease, border-color 0.25s ease;
     }
     .dq-player-text-box.hp-low {
@@ -493,35 +532,40 @@
         align-items: center;
         font-size: 0.78rem;
         color: #ffffff;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
         flex-shrink: 0;
     }
     .dq-question-box {
         background-color: #09090b;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 8px 10px;
+        padding: 6px 8px;
         text-align: center;
         margin-bottom: 6px;
-        min-height: 46px;
-        max-height: 76px;
+        min-height: 38px;
+        max-height: 58px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        font-size: 1rem;
+        font-size: 0.94rem;
         font-weight: bold;
         color: #ffffff;
         flex-shrink: 0;
+    }
+    .container.dq-battle-mode .choices-container {
+        gap: 7px;
     }
     .container.dq-battle-mode .choice-btn {
         background-color: #09090b;
         color: #ffffff;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 8px 10px;
-        font-size: 0.88rem;
+        padding: 13px 12px;
+        min-height: 46px;
+        font-size: 0.92rem;
+        line-height: 1.25;
     }
     .container.dq-battle-mode .choice-btn:hover:not(:disabled) {
         background-color: #1e293b;
@@ -531,7 +575,7 @@
         color: #ffffff;
         border: 2px solid #ffffff;
         border-radius: 6px;
-        padding: 8px;
+        padding: 10px;
         font-size: 1rem;
     }
 
@@ -581,19 +625,19 @@
         animation: shakePlayer 0.45s ease-in-out;
     }
 
-    /* バトル専用ポップアップ（メニュー / GAME OVER） */
+    /* バトル専用ポップアップ（メニュー / 終了ポップアップ） */
     .battle-popup-backdrop {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.75);
+        background: rgba(0, 0, 0, 0.78);
         z-index: 120;
         display: none;
         justify-content: center;
         align-items: center;
-        padding: 16px;
+        padding: 14px;
         box-sizing: border-box;
     }
     .battle-popup-box {
@@ -601,10 +645,10 @@
         color: #ffffff;
         border: 2px solid #ffffff;
         border-radius: 8px;
-        padding: 20px;
+        padding: 18px;
         width: 100%;
-        max-width: 300px;
-        text-align: center;
+        max-width: 340px;
+        max-height: 86vh;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -613,12 +657,38 @@
         font-size: 1.25rem;
         font-weight: bold;
         color: #ffffff;
-        margin-bottom: 4px;
+        text-align: center;
     }
     .battle-popup-title.gameover {
         color: #ef4444;
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         letter-spacing: 2px;
+    }
+    .battle-popup-title.congrats {
+        color: #facc15;
+        font-size: 1.35rem;
+        letter-spacing: 1px;
+    }
+    .battle-history-scroll {
+        overflow-y: auto;
+        max-height: 220px;
+        border: 1px solid #52525b;
+        border-radius: 6px;
+        padding: 8px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .battle-history-row {
+        border-bottom: 1px dashed #3f3f46;
+        padding-bottom: 5px;
+        font-size: 0.82rem;
+        line-height: 1.35;
+    }
+    .battle-history-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
     }
     .dq-popup-btn {
         background: #09090b;
@@ -630,6 +700,7 @@
         font-weight: bold;
         cursor: pointer;
         width: 100%;
+        flex-shrink: 0;
     }
     .dq-popup-btn:hover {
         background: #1e293b;
@@ -838,7 +909,7 @@
     <!-- ① モード選択画面 -->
     <div id="mode-screen" class="screen active">
         <div class="mikan-container">
-            <div class="mikan-speech-text" id="home-mikan-speech">＼ヨッ！センパイ！／</div>
+            <div class="home-mikan-speech-plain" id="home-mikan-speech">＼ヨッ！センパイ！／</div>
             <img id="home-mikan-img" class="mikan-img" src="" alt="みかん星人">
         </div>
 
@@ -855,7 +926,7 @@
 
         <div class="home-main-actions">
             <button class="btn primary-btn" style="padding: 12px;" onclick="selectMode('learn')">📚 学習モード（チャプター別）</button>
-            <button class="btn" style="background-color: #7c2d12; color: #fff7ed; padding: 12px;" onclick="openBattleScreen()" id="battle-lobby-btn">⚔️ 全2300語 ミカン星人討伐バトル！<br><span style="font-size: 0.82rem; font-weight: normal;">(4択10秒 / タイピング15秒・スピード攻撃)</span></button>
+            <button class="btn" style="background-color: #7c2d12; color: #fff7ed; padding: 12px;" onclick="openBattleScreen()" id="battle-lobby-btn">ミカン星人と対戦（全単語）</button>
             <button class="btn timeattack-main-btn" style="padding: 12px; margin-top: 2px;" onclick="openTimeAttackLobby()" id="timeattack-lobby-btn">⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 1-50)</span></button>
         </div>
     </div>
@@ -933,9 +1004,12 @@
     <!-- ③-2 ミカン星人討伐バトル画面（ドラクエ1風・1画面完結） -->
     <div id="battle-screen" class="screen">
         <div class="dq-top-row">
-            <div class="dq-boss-text-box" id="battle-boss-status">
-                <div>ミカン星人</div>
-                <div id="boss-hp-text">HP：500</div>
+            <div class="dq-boss-hp-group">
+                <div class="dq-boss-text-box" id="battle-boss-status">
+                    <div>ミカン星人</div>
+                    <div id="boss-hp-text">HP：1000</div>
+                </div>
+                <div id="boss-dmg-popup" class="dmg-popup-boss"></div>
             </div>
             <div class="dq-timer-box" id="battle-countdown-text">残り 10.0秒</div>
         </div>
@@ -947,6 +1021,7 @@
 
         <div id="battle-player-side-area" style="display: flex; flex-direction: column;">
             <div class="dq-player-right-wrap">
+                <div id="player-dmg-popup" class="dmg-popup-player"></div>
                 <div class="dq-player-text-box" id="battle-player-status">
                     <div id="player-battle-name">ゲスト</div>
                     <div id="player-hp-text">HP：135</div>
@@ -1131,10 +1206,12 @@
     </div>
 </div>
 
-<!-- GAME OVER ポップアップ -->
+<!-- バトル終了ポップアップ（GAME OVER / Congratulations！） -->
 <div id="battle-gameover-popup" class="battle-popup-backdrop">
     <div class="battle-popup-box">
-        <div class="battle-popup-title gameover">GAME OVER</div>
+        <div id="battle-end-title" class="battle-popup-title gameover">GAME OVER</div>
+        <div style="font-size: 0.8rem; color: #d4d4d8; text-align: center;">対戦中の単語履歴</div>
+        <div id="battle-gameover-history" class="battle-history-scroll"></div>
         <button class="dq-popup-btn" onclick="restartBattleNew()">もう一度バトルする</button>
         <button class="dq-popup-btn" onclick="exitBattleToHome()">トップに戻る</button>
     </div>
@@ -1154,7 +1231,7 @@
     const DEFAULT_GUEST_ID = "ゲスト";
     const POINTS_PER_LEVEL = 550;
     const MAX_LEVEL = 46;
-    const BOSS_MAX_HP = 500;
+    const BOSS_MAX_HP = 1000;
     
     let featuredTimeAttackRange = "1-50";
     let isFromLobby = false;
@@ -1164,6 +1241,8 @@
     let timerInterval = null;
     let lastTestRecord = null;
     let countdownTimer = null;
+    let bossDmgPopupTimer = null;
+    let playerDmgPopupTimer = null;
 
     let battleState = {
         active: false,
@@ -1177,7 +1256,8 @@
         qStartTime: 0,
         pausedElapsed: 0,
         tickTimer: null,
-        locked: false
+        locked: false,
+        history: []
     };
 
     function formatStopwatchTime(totalSeconds) {
@@ -1404,9 +1484,21 @@
                         img.src = bustResultUrl;
                         img.style.display = 'block';
                     });
-                    applyBattleBossImage(data.resultMikanImageUrl);
-                } else if (data && data.homeMikanImageUrl) {
-                    applyBattleBossImage(data.homeMikanImageUrl);
+                }
+                // settings シートの B6（battleMikanImageUrl / bossB6ImageUrl / b6 等）を優先取得
+                const battleB6Url = data && (
+                    data.battleMikanImageUrl ||
+                    data.battleImageUrl ||
+                    data.bossImageUrl ||
+                    data.b6 ||
+                    data.B6 ||
+                    data.settingsB6 ||
+                    data.resultMikanImageUrl ||
+                    data.homeMikanImageUrl ||
+                    ""
+                );
+                if (battleB6Url) {
+                    applyBattleBossImage(battleB6Url);
                 }
             }
         } catch (err) {
@@ -1452,6 +1544,7 @@
         return map._timeAttackRecords[rangeKey].slice(0, 5);
     }
 
+    // マイベストタイム：一言コメントなし
     function renderPersonalTimeAttackRanking(rangeKey, containerId, targetHighlight = null) {
         const listContainer = document.getElementById(containerId);
         if (!listContainer) return;
@@ -1477,7 +1570,6 @@
             }
 
             const dateStr = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
-            const cText = r.comment ? `💬 ${r.comment}` : '';
 
             div.innerHTML = `
                 <div class="rank-top-row">
@@ -1489,12 +1581,12 @@
                     </div>
                     <div style="color: #92400e; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
                 </div>
-                ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
             `;
             listContainer.appendChild(div);
         });
     }
 
+    // タイムアタック全体ランキング：一言コメントあり（吹き出しなし）
     async function fetchChapterRanking(rangeKey, containerId, targetHighlight = null) {
         const listContainer = document.getElementById(containerId);
         listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b;">ランキング読込中...</p>';
@@ -1505,6 +1597,7 @@
         }
 
         try {
+            const allUserData = await fetchAllGASData();
             const res = await fetch(`${GAS_WEB_APP_URL}?action=getRanking&range=${encodeURIComponent(rangeKey)}`);
             if (res.ok) {
                 const data = await res.json();
@@ -1512,9 +1605,15 @@
 
                 const bestByUser = {};
                 rawRankings.forEach(r => {
+                    const userCommentFromMap = (allUserData && allUserData[r.username] && allUserData[r.username]._comment) || "";
+                    const resolvedComment = String(r.comment || r.message || r.note || userCommentFromMap || "").trim();
+                    const candidate = {
+                        ...r,
+                        comment: resolvedComment
+                    };
                     const existing = bestByUser[r.username];
-                    if (!existing || r.score > existing.score || (r.score === existing.score && r.timeSeconds < existing.timeSeconds)) {
-                        bestByUser[r.username] = r;
+                    if (!existing || candidate.score > existing.score || (candidate.score === existing.score && candidate.timeSeconds < existing.timeSeconds)) {
+                        bestByUser[r.username] = candidate;
                     }
                 });
 
@@ -1524,14 +1623,17 @@
                     if (localTop5.length > 0) {
                         const localBest = localTop5[0];
                         const cloudBest = bestByUser[currentUser];
+                        const myLatestComment = String(localBest.comment || getMyComment() || "").trim();
                         if (!cloudBest || localBest.score > cloudBest.score || (localBest.score === cloudBest.score && localBest.timeSeconds < cloudBest.timeSeconds)) {
                             bestByUser[currentUser] = {
                                 username: currentUser,
                                 score: localBest.score,
                                 total: localBest.total,
                                 timeSeconds: localBest.timeSeconds,
-                                comment: localBest.comment || getMyComment()
+                                comment: myLatestComment
                             };
+                        } else if (myLatestComment && !cloudBest.comment) {
+                            cloudBest.comment = myLatestComment;
                         }
                     }
                 }
@@ -1558,7 +1660,7 @@
                         div.classList.add('highlight-user');
                     }
 
-                    const cText = r.comment ? `💬 ${r.comment}` : '';
+                    const cText = r.comment ? r.comment : '';
 
                     div.innerHTML = `
                         <div class="rank-top-row">
@@ -1862,6 +1964,7 @@
         }
     }
 
+    // 達成率ランキング：一言コメントあり（吹き出しなし）
     async function showRankingScreen() {
         const listContainer = document.getElementById('ranking-list');
         listContainer.innerHTML = '<p style="text-align:center;">データ ヲ 集計中...</p>';
@@ -1909,7 +2012,7 @@
                     div.classList.add('highlight-user');
                 }
 
-                const cText = r.comment ? `💬 ${r.comment}` : '';
+                const cText = r.comment ? r.comment : '';
 
                 div.innerHTML = `
                     <div class="rank-top-row">
@@ -4270,6 +4373,17 @@
         en_typing: 3
     };
 
+    function buildUniqueChoices(correctValue, pool, fieldName, count = 3) {
+        const candidates = [...new Set(
+            pool
+                .map(item => item[fieldName])
+                .filter(val => val && val !== correctValue)
+        )];
+        candidates.sort(() => Math.random() - 0.5);
+        const selected = candidates.slice(0, count);
+        return [...selected, correctValue].sort(() => Math.random() - 0.5);
+    }
+
     function recordWordResult(englishWord, type, isCorrect, userAns = "") {
         let map = getWordHistoryMap();
         if (!map[englishWord]) {
@@ -4368,9 +4482,10 @@
     // === ミカン星人討伐バトル ===
     function getBattleStatsForLevel(level) {
         const playerMaxHp = 135 + (level - 1) * 5;
-        const baseDamage = 12 + (level - 1) * 0.6;
-        const enemyDamage = Math.max(12, Math.round(28 - (level - 1) * 0.5));
-        return { playerMaxHp, baseDamage, enemyDamage };
+        // 従来の約2/5に設定
+        const baseDamage = (32 + (level - 1) * 1.2) * 0.4;
+        const enemyBaseDamage = Math.max(20, Math.round(32 - (level - 1) * 0.4));
+        return { playerMaxHp, baseDamage, enemyBaseDamage };
     }
 
     function setBattleDarkTheme(enabled) {
@@ -4396,6 +4511,51 @@
     function hideBattlePopups() {
         document.getElementById('battle-menu-popup').style.display = 'none';
         document.getElementById('battle-gameover-popup').style.display = 'none';
+    }
+
+    function clearDmgPopups() {
+        if (bossDmgPopupTimer) {
+            clearTimeout(bossDmgPopupTimer);
+            bossDmgPopupTimer = null;
+        }
+        if (playerDmgPopupTimer) {
+            clearTimeout(playerDmgPopupTimer);
+            playerDmgPopupTimer = null;
+        }
+        const bPop = document.getElementById('boss-dmg-popup');
+        const pPop = document.getElementById('player-dmg-popup');
+        if (bPop) {
+            bPop.classList.remove('show');
+            bPop.innerText = '';
+        }
+        if (pPop) {
+            pPop.classList.remove('show');
+            pPop.innerText = '';
+        }
+    }
+
+    function showBossDamageNearHp(dmg) {
+        const el = document.getElementById('boss-dmg-popup');
+        if (!el) return;
+        if (bossDmgPopupTimer) clearTimeout(bossDmgPopupTimer);
+        el.innerText = `-${dmg}`;
+        el.classList.add('show');
+        bossDmgPopupTimer = setTimeout(() => {
+            el.classList.remove('show');
+            el.innerText = '';
+        }, 750);
+    }
+
+    function showPlayerDamageNearHp(dmg) {
+        const el = document.getElementById('player-dmg-popup');
+        if (!el) return;
+        if (playerDmgPopupTimer) clearTimeout(playerDmgPopupTimer);
+        el.innerText = `-${dmg}`;
+        el.classList.add('show');
+        playerDmgPopupTimer = setTimeout(() => {
+            el.classList.remove('show');
+            el.innerText = '';
+        }, 750);
     }
 
     function stopBattleTimer() {
@@ -4484,6 +4644,7 @@
         getAudioContext();
         stopLiveTimer();
         stopBattleTimer();
+        clearDmgPopups();
         hideBattlePopups();
 
         const stats = getTotalPointsAndLevel();
@@ -4496,6 +4657,7 @@
         battleState.bossHp = BOSS_MAX_HP;
         battleState.playerHp = bStats.playerMaxHp;
         battleState.pausedElapsed = 0;
+        battleState.history = [];
 
         const homeImg = document.getElementById('home-mikan-img');
         const bossImg = document.getElementById('battle-boss-img');
@@ -4576,6 +4738,7 @@
 
     function exitBattleToHome() {
         stopBattleTimer();
+        clearDmgPopups();
         hideBattlePopups();
         battleState.active = false;
         battleState.paused = false;
@@ -4643,12 +4806,7 @@
             speakWord(w.english);
 
             choicesContainer.style.display = 'flex';
-            const dummies = wordsData
-                .filter(item => item.japanese !== w.japanese)
-                .sort(() => Math.random() - 0.5)
-                .slice(0, 3)
-                .map(item => item.japanese);
-            const choices = [...dummies, w.japanese].sort(() => Math.random() - 0.5);
+            const choices = buildUniqueChoices(w.japanese, wordsData, 'japanese', 3);
             choicesContainer.innerHTML = '';
             choices.forEach(choice => {
                 const btn = document.createElement('button');
@@ -4663,12 +4821,7 @@
             speakerBtn.style.display = 'none';
 
             choicesContainer.style.display = 'flex';
-            const dummies = wordsData
-                .filter(item => item.english !== w.english)
-                .sort(() => Math.random() - 0.5)
-                .slice(0, 3)
-                .map(item => item.english);
-            const choices = [...dummies, w.english].sort(() => Math.random() - 0.5);
+            const choices = buildUniqueChoices(w.english, wordsData, 'english', 3);
             choicesContainer.innerHTML = '';
             choices.forEach(choice => {
                 const btn = document.createElement('button');
@@ -4715,6 +4868,16 @@
         }, 80);
     }
 
+    function appendBattleHistory(w, type, isCorrect, userAnsText) {
+        battleState.history.push({
+            english: w.english,
+            japanese: w.japanese,
+            type: type,
+            isCorrect: isCorrect,
+            userAns: userAnsText
+        });
+    }
+
     function handleBattleChoice(btn, selected, correct) {
         if (!battleState.active || battleState.locked || battleState.paused) return;
         const elapsed = (Date.now() - battleState.qStartTime) / 1000;
@@ -4729,13 +4892,13 @@
         const isCorrect = (selected === correct);
         if (isCorrect) {
             btn.classList.add('correct');
-            resolveBattleCorrect(elapsed);
+            resolveBattleCorrect(elapsed, selected);
         } else {
             btn.classList.add('incorrect');
             document.querySelectorAll('#battle-choices-container .choice-btn').forEach(b => {
                 if (b.innerText === correct) b.classList.add('correct');
             });
-            resolveBattleMistake(`不正解 (正解:${correct})`);
+            resolveBattleMistake(`不正解 (正解:${correct})`, selected);
         }
     }
 
@@ -4750,13 +4913,13 @@
         stopBattleTimer();
 
         const input = document.getElementById('battle-typing-input');
-        const userAns = input.value.trim().toLowerCase();
-        const correctAns = battleState.currentWord.english.trim().toLowerCase();
+        const userAns = input.value.trim();
+        const correctAns = battleState.currentWord.english.trim();
 
-        if (userAns === correctAns) {
-            resolveBattleCorrect(elapsed);
+        if (userAns.toLowerCase() === correctAns.toLowerCase()) {
+            resolveBattleCorrect(elapsed, userAns || correctAns);
         } else {
-            resolveBattleMistake(`不正解 (正解:${battleState.currentWord.english})`);
+            resolveBattleMistake(`不正解 (正解:${correctAns})`, userAns || "(未入力)");
         }
     }
 
@@ -4765,47 +4928,114 @@
         battleState.locked = true;
         stopBattleTimer();
         document.querySelectorAll('#battle-choices-container .choice-btn').forEach(b => b.disabled = true);
-        resolveBattleMistake(`時間切れ (正解:${battleState.currentWord.english})`);
+        resolveBattleMistake(`時間切れ (正解:${battleState.currentWord.english})`, "(時間切れ)");
     }
 
-    function resolveBattleCorrect(elapsedSec) {
-        const stats = getTotalPointsAndLevel();
-        const bStats = getBattleStatsForLevel(stats.level);
-        const speedRatio = Math.max(0, Math.min(1, 1 - (elapsedSec / battleState.timeLimit)));
-        const dmg = Math.max(5, Math.round(bStats.baseDamage * (1 + speedRatio * 0.6)));
-
-        battleState.bossHp = Math.max(0, battleState.bossHp - dmg);
-        recordWordResult(battleState.currentWord.english, battleState.currentType, true);
-        if (battleState.currentType !== 'ja_choice') {
-            speakWord(battleState.currentWord.english);
+    function resolveBattleCorrect(elapsedSec, userAnsText) {
+        const w = battleState.currentWord;
+        const type = battleState.currentType;
+        recordWordResult(w.english, type, true);
+        appendBattleHistory(w, type, true, userAnsText);
+        if (type !== 'ja_choice') {
+            speakWord(w.english);
         }
-        playHitDamageSound();
-        triggerBossShake();
 
         const fb = document.getElementById('battle-feedback');
-        fb.innerText = `${dmg}ダメージ！`;
+        fb.innerText = "✨ 正解！";
         fb.className = "feedback-banner correct-text";
 
-        updateBattleHpUI();
-        checkBattleOutcome();
+        // 1. まず正誤を表示し、さらに0.5秒伸ばして（920ms後）からダメージ＆アニメーションを流す
+        setTimeout(() => {
+            if (!battleState.active) return;
+            const stats = getTotalPointsAndLevel();
+            const bStats = getBattleStatsForLevel(stats.level);
+            const remainRatio = Math.max(0, Math.min(1, 1 - (elapsedSec / battleState.timeLimit)));
+            const speedMultiplier = 0.2 + Math.pow(remainRatio, 1.3) * 2.2;
+            const dmg = Math.max(1, Math.round(bStats.baseDamage * speedMultiplier));
+
+            battleState.bossHp = Math.max(0, battleState.bossHp - dmg);
+            updateBattleHpUI();
+            showBossDamageNearHp(dmg);
+            playHitDamageSound();
+            triggerBossShake();
+
+            setTimeout(() => {
+                if (!battleState.active) return;
+                checkBattleOutcome();
+            }, 700);
+        }, 920);
     }
 
-    function resolveBattleMistake(msg) {
-        const stats = getTotalPointsAndLevel();
-        const bStats = getBattleStatsForLevel(stats.level);
-        const dmg = bStats.enemyDamage;
-
-        battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
-        recordWordResult(battleState.currentWord.english, battleState.currentType, false);
-        playPlayerHurtSound();
-        triggerPlayerSideShake();
+    function resolveBattleMistake(msg, userAnsText) {
+        const w = battleState.currentWord;
+        const type = battleState.currentType;
+        recordWordResult(w.english, type, false);
+        appendBattleHistory(w, type, false, userAnsText);
 
         const fb = document.getElementById('battle-feedback');
-        fb.innerText = `${msg} / -${dmg}`;
+        fb.innerText = `❌ ${msg}`;
         fb.className = "feedback-banner incorrect-text";
 
-        updateBattleHpUI();
-        checkBattleOutcome();
+        // 1. まず正誤を表示し、さらに0.5秒伸ばして（920ms後）から被弾ダメージ＆アニメーションを流す
+        setTimeout(() => {
+            if (!battleState.active) return;
+            const stats = getTotalPointsAndLevel();
+            const bStats = getBattleStatsForLevel(stats.level);
+            const randomFactor = 0.8 + Math.random() * 0.2;
+            const dmg = Math.max(1, Math.round(bStats.enemyBaseDamage * randomFactor));
+
+            battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
+            updateBattleHpUI();
+            showPlayerDamageNearHp(dmg);
+            playPlayerHurtSound();
+            triggerPlayerSideShake();
+
+            setTimeout(() => {
+                if (!battleState.active) return;
+                checkBattleOutcome();
+            }, 700);
+        }, 920);
+    }
+
+    function renderBattleEndHistory() {
+        const listEl = document.getElementById('battle-gameover-history');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        if (!battleState.history || battleState.history.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center; color:#a1a1aa; font-size:0.8rem;">履歴はありません</div>';
+            return;
+        }
+
+        battleState.history.forEach((item, idx) => {
+            const mark = item.isCorrect ? "⭕ 正解" : "❌ 不正解";
+            const colorStyle = item.isCorrect ? "color:#4ade80;" : "color:#f87171;";
+            const row = document.createElement('div');
+            row.className = 'battle-history-row';
+            row.innerHTML = `
+                <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                    <span>${idx + 1}. ${item.english} (${item.japanese})</span>
+                    <span style="${colorStyle}">${mark}</span>
+                </div>
+                <div style="color:#d4d4d8; font-size:0.76rem;">回答: ${item.userAns}</div>
+            `;
+            listEl.appendChild(row);
+        });
+    }
+
+    function openBattleEndPopup(isVictory) {
+        const titleEl = document.getElementById('battle-end-title');
+        if (titleEl) {
+            if (isVictory) {
+                titleEl.innerText = "Congratulations！";
+                titleEl.className = "battle-popup-title congrats";
+            } else {
+                titleEl.innerText = "GAME OVER";
+                titleEl.className = "battle-popup-title gameover";
+            }
+        }
+        renderBattleEndHistory();
+        document.getElementById('battle-gameover-popup').style.display = 'flex';
     }
 
     function checkBattleOutcome() {
@@ -4816,21 +5046,19 @@
             document.getElementById('battle-feedback').innerText = "みかん星人をたおした！";
             document.getElementById('battle-feedback').className = "feedback-banner correct-text";
             setTimeout(() => {
-                if (!battleState.active) exitBattleToHome();
-            }, 1300);
+                if (!battleState.active) openBattleEndPopup(true);
+            }, 600);
             return;
         }
 
         if (battleState.playerHp <= 0) {
             battleState.active = false;
             stopBattleTimer();
-            document.getElementById('battle-gameover-popup').style.display = 'flex';
+            openBattleEndPopup(false);
             return;
         }
 
-        setTimeout(() => {
-            if (battleState.active && !battleState.paused) nextBattleQuestion();
-        }, 900);
+        nextBattleQuestion();
     }
 
     function toggleDataManagementPanel() {
@@ -4965,6 +5193,7 @@
     function switchScreen(screenId) {
         if (screenId !== 'battle-screen') {
             setBattleDarkTheme(false);
+            clearDmgPopups();
             hideBattlePopups();
         }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -4995,6 +5224,7 @@
     function showModeSelect() {
         stopLiveTimer();
         stopBattleTimer();
+        clearDmgPopups();
         setBattleDarkTheme(false);
         hideBattlePopups();
         document.getElementById('current-user-display').innerText = `ログイン中: ${getCurrentUser()}`;
@@ -5347,13 +5577,7 @@
             speakWord(q.english);
 
             choicesContainer.style.display = 'flex';
-            const dummies = wordsData
-                .filter(w => w.japanese !== q.japanese)
-                .sort(() => Math.random() - 0.5)
-                .slice(0, 3)
-                .map(w => w.japanese);
-
-            const choices = [...dummies, q.japanese].sort(() => Math.random() - 0.5);
+            const choices = buildUniqueChoices(q.japanese, wordsData, 'japanese', 3);
             choicesContainer.innerHTML = '';
             choices.forEach(choice => {
                 const btn = document.createElement('button');
@@ -5369,13 +5593,7 @@
             speakerBtn.style.display = 'none';
 
             choicesContainer.style.display = 'flex';
-            const dummies = wordsData
-                .filter(w => w.english !== q.english)
-                .sort(() => Math.random() - 0.5)
-                .slice(0, 3)
-                .map(w => w.english);
-
-            const choices = [...dummies, w.english].sort(() => Math.random() - 0.5);
+            const choices = buildUniqueChoices(q.english, wordsData, 'english', 3);
             choicesContainer.innerHTML = '';
             choices.forEach(choice => {
                 const btn = document.createElement('button');
