@@ -395,7 +395,6 @@
     .correct-text { color: #22c55e; }
     .incorrect-text { color: #f87171; }
 
-    /* ドラクエ1風・1画面コンパクトバトルレイアウト */
     .dq-top-row {
         display: flex;
         justify-content: space-between;
@@ -625,7 +624,6 @@
         animation: shakePlayer 0.45s ease-in-out;
     }
 
-    /* バトル専用ポップアップ（メニュー / 終了ポップアップ） */
     .battle-popup-backdrop {
         position: fixed;
         top: 0;
@@ -909,8 +907,8 @@
     <!-- ① モード選択画面 -->
     <div id="mode-screen" class="screen active">
         <div class="mikan-container">
-            <div class="home-mikan-speech-plain" id="home-mikan-speech">＼ヨッ！センパイ！／</div>
-            <img id="home-mikan-img" class="mikan-img" src="" alt="みかん星人">
+            <div class="home-mikan-speech-plain" id="home-mikan-speech">＼チョットマッテネ／</div>
+            <img id="home-mikan-img" class="mikan-img" src="" alt="召喚中">
         </div>
 
         <div class="overall-stats">
@@ -1001,7 +999,7 @@
         <button class="btn danger-btn" style="margin-top: auto;" onclick="confirmQuitQuiz()">🚪 途中でやめる（中断）</button>
     </div>
 
-    <!-- ③-2 ミカン星人討伐バトル画面（ドラクエ1風・1画面完結） -->
+    <!-- ③-2 ミカン星人討伐バトル画面 -->
     <div id="battle-screen" class="screen">
         <div class="dq-top-row">
             <div class="dq-boss-hp-group">
@@ -1116,7 +1114,7 @@
         <button class="btn primary-btn" onclick="hideVocabCheckScreen()">戻る</button>
     </div>
 
-    <!-- ⑥ 成績履歴画面 (600語ごと ➔ 100語ごと) -->
+    <!-- ⑥ 成績履歴画面 -->
     <div id="history-screen" class="overlay-screen">
         <h2 style="color: #7c2d12;">単語別アチーブメント・履歴</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">💡 範囲をタップすると100語ごとの一覧がひらきます</p>
@@ -1206,7 +1204,7 @@
     </div>
 </div>
 
-<!-- バトル終了ポップアップ（GAME OVER / Congratulations！） -->
+<!-- バトル終了ポップアップ -->
 <div id="battle-gameover-popup" class="battle-popup-backdrop">
     <div class="battle-popup-box">
         <div id="battle-end-title" class="battle-popup-title gameover">GAME OVER</div>
@@ -1232,7 +1230,14 @@
     const POINTS_PER_LEVEL = 550;
     const MAX_LEVEL = 46;
     const BOSS_MAX_HP = 1000;
-    
+    const BLOCK_SIZE = 600;
+
+    const maxHistoryCounts = {
+        ja_choice: 4,
+        en_choice: 4,
+        en_typing: 3
+    };
+
     let featuredTimeAttackRange = "1-50";
     let isFromLobby = false;
 
@@ -1260,796 +1265,7 @@
         history: []
     };
 
-    function formatStopwatchTime(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60);
-        const secs = Math.floor(totalSeconds % 60);
-        const tenths = Math.floor((totalSeconds * 10) % 10);
-        const mStr = String(mins).padStart(2, '0');
-        const sStr = String(secs).padStart(2, '0');
-        return `${mStr}:${sStr}.${tenths}`;
-    }
-
-    function startLiveTimer() {
-        stopLiveTimer();
-        testStartTime = Date.now();
-        const timerEl = document.getElementById('live-timer');
-        if (timerEl) {
-            timerEl.style.display = 'block';
-            timerEl.innerText = '⏱️ 00:00.0';
-        }
-        
-        timerInterval = setInterval(() => {
-            const currentSec = (Date.now() - testStartTime) / 1000;
-            if (timerEl) {
-                timerEl.innerText = `⏱️ ${formatStopwatchTime(currentSec)}`;
-            }
-        }, 100);
-    }
-
-    function stopLiveTimer() {
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        }
-    }
-
-    function showCustomAlert(message) {
-        return new Promise(resolve => {
-            const backdrop = document.getElementById('custom-dialog');
-            const msgEl = document.getElementById('custom-dialog-msg');
-            const inputEl = document.getElementById('custom-dialog-input');
-            const btnsEl = document.getElementById('custom-dialog-btns');
-
-            msgEl.innerText = message;
-            inputEl.style.display = 'none';
-            btnsEl.innerHTML = `<button class="btn primary-btn" id="cd-ok">OK</button>`;
-            backdrop.style.display = 'flex';
-
-            document.getElementById('cd-ok').onclick = () => {
-                backdrop.style.display = 'none';
-                resolve();
-            };
-        });
-    }
-
-    function showCustomConfirmYesNo(message) {
-        return new Promise(resolve => {
-            const backdrop = document.getElementById('custom-dialog');
-            const msgEl = document.getElementById('custom-dialog-msg');
-            const inputEl = document.getElementById('custom-dialog-input');
-            const btnsEl = document.getElementById('custom-dialog-btns');
-
-            msgEl.innerText = message;
-            inputEl.style.display = 'none';
-            btnsEl.innerHTML = `
-                <button class="btn danger-btn" id="cd-yes" style="margin-top:0;">ハイ</button>
-                <button class="btn back-btn" id="cd-no" style="margin-top:0;">イイエ</button>
-            `;
-            backdrop.style.display = 'flex';
-
-            document.getElementById('cd-yes').onclick = () => {
-                backdrop.style.display = 'none';
-                resolve(true);
-            };
-            document.getElementById('cd-no').onclick = () => {
-                backdrop.style.display = 'none';
-                resolve(false);
-            };
-        });
-    }
-
-    function showCustomPrompt(message, defaultValue = "", allowCancel = true) {
-        return new Promise(resolve => {
-            const backdrop = document.getElementById('custom-dialog');
-            const msgEl = document.getElementById('custom-dialog-msg');
-            const inputEl = document.getElementById('custom-dialog-input');
-            const btnsEl = document.getElementById('custom-dialog-btns');
-
-            msgEl.innerText = message;
-            inputEl.style.display = 'block';
-            inputEl.value = defaultValue;
-            
-            if (allowCancel) {
-                btnsEl.innerHTML = `
-                    <button class="btn primary-btn" id="cd-submit">ケッテイ</button>
-                    <button class="btn back-btn" id="cd-cancel" style="margin-top:0;">キャンセル</button>
-                `;
-            } else {
-                btnsEl.innerHTML = `<button class="btn primary-btn" id="cd-submit">ケッテイ</button>`;
-            }
-            
-            backdrop.style.display = 'flex';
-            setTimeout(() => inputEl.focus(), 50);
-
-            document.getElementById('cd-submit').onclick = () => {
-                const val = inputEl.value.trim();
-                backdrop.style.display = 'none';
-                resolve(val);
-            };
-            if (allowCancel) {
-                document.getElementById('cd-cancel').onclick = () => {
-                    backdrop.style.display = 'none';
-                    resolve(null);
-                };
-            }
-        });
-    }
-
-    function getCurrentUser() {
-        return (localStorage.getItem('vocab_current_user') || DEFAULT_GUEST_ID).trim();
-    }
-
-    function getMyComment() {
-        const map = getWordHistoryMap();
-        return String(map._comment || "");
-    }
-
-    async function saveMyPageComment() {
-        const input = document.getElementById('mypage-comment-input');
-        const val = input ? input.value.trim() : "";
-        const map = getWordHistoryMap();
-        map._comment = val;
-        saveWordHistoryMap(map);
-        await showCustomAlert("一言コメントを保存しました！");
-    }
-
-    function showMyPageScreen() {
-        const stats = getTotalPointsAndLevel();
-        document.getElementById('mypage-id-val').innerText = getCurrentUser();
-        document.getElementById('mypage-level-val').innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''}`;
-        document.getElementById('mypage-next-pt-val').innerText = stats.level >= MAX_LEVEL ? 'MAX達成！' : `${stats.nextLevelNeedPt} pt`;
-        document.getElementById('mypage-total-pt-val').innerText = `${stats.totalPoints} pt`;
-        document.getElementById('mypage-rate-val').innerText = `${stats.rate.toFixed(1)}%`;
-        document.getElementById('mypage-comment-input').value = getMyComment();
-        document.getElementById('mypage-screen').style.display = 'flex';
-    }
-
-    function hideMyPageScreen() {
-        document.getElementById('mypage-screen').style.display = 'none';
-    }
-
-    async function ensureInitialUser() {
-        let user = localStorage.getItem('vocab_current_user');
-        if (!user) {
-            user = DEFAULT_GUEST_ID;
-            localStorage.setItem('vocab_current_user', user);
-            await showCustomAlert("新規ID登録するとデータのクラウド保存、ランキングに参加できます！");
-        }
-        return user;
-    }
-
-    async function fetchAllGASData() {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return {};
-        try {
-            const res = await fetch(GAS_WEB_APP_URL);
-            if (res.ok) {
-                return await res.json();
-            }
-        } catch (err) {
-            console.error("クラウド取得エラー:", err);
-        }
-        return {};
-    }
-
-    function withCacheBust(url) {
-        if (!url) return "";
-        const sep = url.includes('?') ? '&' : '?';
-        return `${url}${sep}_t=${Date.now()}`;
-    }
-
-    function applyBattleBossImage(url) {
-        const bossImg = document.getElementById('battle-boss-img');
-        const bossEmoji = document.getElementById('battle-boss-emoji');
-        if (!bossImg) return;
-        if (url) {
-            bossImg.src = withCacheBust(url);
-            bossImg.onload = () => {
-                bossImg.style.display = 'block';
-                if (bossEmoji) bossEmoji.style.display = 'none';
-            };
-            bossImg.onerror = () => {
-                bossImg.style.display = 'none';
-                if (bossEmoji) bossEmoji.style.display = 'block';
-            };
-        }
-    }
-
-    async function fetchAppSettings() {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
-        try {
-            const res = await fetch(`${GAS_WEB_APP_URL}?action=getSettings`);
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.notice) {
-                    const el = document.getElementById('home-mikan-speech');
-                    if (el) el.innerText = `＼${data.notice}／`;
-                }
-                if (data && data.timeAttackRange) {
-                    featuredTimeAttackRange = data.timeAttackRange;
-                    const btnEl = document.getElementById('timeattack-lobby-btn');
-                    if (btnEl) {
-                        btnEl.innerHTML = `⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 ${featuredTimeAttackRange})</span>`;
-                    }
-                }
-                if (data && data.homeMikanImageUrl) {
-                    const homeImg = document.getElementById('home-mikan-img');
-                    if (homeImg) {
-                        homeImg.src = withCacheBust(data.homeMikanImageUrl);
-                        homeImg.style.display = 'block';
-                    }
-                }
-                if (data && data.resultMikanImageUrl) {
-                    const bustResultUrl = withCacheBust(data.resultMikanImageUrl);
-                    document.querySelectorAll('.result-mikan-img').forEach(img => {
-                        img.src = bustResultUrl;
-                        img.style.display = 'block';
-                    });
-                }
-                // settings シートの B6（battleMikanImageUrl / bossB6ImageUrl / b6 等）を優先取得
-                const battleB6Url = data && (
-                    data.battleMikanImageUrl ||
-                    data.battleImageUrl ||
-                    data.bossImageUrl ||
-                    data.b6 ||
-                    data.B6 ||
-                    data.settingsB6 ||
-                    data.resultMikanImageUrl ||
-                    data.homeMikanImageUrl ||
-                    ""
-                );
-                if (battleB6Url) {
-                    applyBattleBossImage(battleB6Url);
-                }
-            }
-        } catch (err) {
-            console.error("設定取得エラー:", err);
-        }
-    }
-
-    function recordPersonalTimeAttack(rangeKey, scoreVal, totalVal, timeSecondsVal, commentVal = "") {
-        const map = getWordHistoryMap();
-        if (!map._timeAttackRecords) {
-            map._timeAttackRecords = {};
-        }
-        if (!Array.isArray(map._timeAttackRecords[rangeKey])) {
-            map._timeAttackRecords[rangeKey] = [];
-        }
-
-        const newRecord = {
-            score: scoreVal,
-            total: totalVal,
-            timeSeconds: Number(timeSecondsVal.toFixed(2)),
-            comment: commentVal,
-            recordedAt: Date.now()
-        };
-
-        const list = map._timeAttackRecords[rangeKey];
-        list.push(newRecord);
-        list.sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds));
-        map._timeAttackRecords[rangeKey] = list.slice(0, 5);
-
-        saveWordHistoryMap(map);
-        return {
-            bestRecord: map._timeAttackRecords[rangeKey][0],
-            top5: map._timeAttackRecords[rangeKey],
-            currentRecord: newRecord
-        };
-    }
-
-    function getPersonalTimeAttackTop5(rangeKey) {
-        const map = getWordHistoryMap();
-        if (!map._timeAttackRecords || !Array.isArray(map._timeAttackRecords[rangeKey])) {
-            return [];
-        }
-        return map._timeAttackRecords[rangeKey].slice(0, 5);
-    }
-
-    // マイベストタイム：一言コメントなし
-    function renderPersonalTimeAttackRanking(rangeKey, containerId, targetHighlight = null) {
-        const listContainer = document.getElementById(containerId);
-        if (!listContainer) return;
-
-        const records = getPersonalTimeAttackTop5(rangeKey);
-        listContainer.innerHTML = '';
-
-        if (records.length === 0) {
-            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b; margin: 4px 0;">まだ自分の記録がありません</p>';
-            return;
-        }
-
-        records.forEach((r, idx) => {
-            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
-            const rankNumStr = `${idx + 1}.`;
-            const timeStr = formatStopwatchTime(r.timeSeconds);
-
-            const div = document.createElement('div');
-            div.className = 'ranking-item';
-
-            if (targetHighlight && targetHighlight.score === r.score && Math.abs(targetHighlight.timeSeconds - r.timeSeconds) < 0.05) {
-                div.classList.add('highlight-user');
-            }
-
-            const dateStr = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
-
-            div.innerHTML = `
-                <div class="rank-top-row">
-                    <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
-                        <span class="rank-medal-col">${medal}</span>
-                        <span class="rank-num-col">${rankNumStr}</span>
-                        <span>${getCurrentUser()}</span>
-                        ${dateStr ? `<span style="font-size: 0.72rem; color: #78716c; font-weight: normal; margin-left: 4px;">(${dateStr})</span>` : ''}
-                    </div>
-                    <div style="color: #92400e; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
-                </div>
-            `;
-            listContainer.appendChild(div);
-        });
-    }
-
-    // タイムアタック全体ランキング：一言コメントあり（吹き出しなし）
-    async function fetchChapterRanking(rangeKey, containerId, targetHighlight = null) {
-        const listContainer = document.getElementById(containerId);
-        listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b;">ランキング読込中...</p>';
-
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) {
-            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #dc2626;">※GAS未設定</p>';
-            return;
-        }
-
-        try {
-            const allUserData = await fetchAllGASData();
-            const res = await fetch(`${GAS_WEB_APP_URL}?action=getRanking&range=${encodeURIComponent(rangeKey)}`);
-            if (res.ok) {
-                const data = await res.json();
-                const rawRankings = data.rankings || [];
-
-                const bestByUser = {};
-                rawRankings.forEach(r => {
-                    const userCommentFromMap = (allUserData && allUserData[r.username] && allUserData[r.username]._comment) || "";
-                    const resolvedComment = String(r.comment || r.message || r.note || userCommentFromMap || "").trim();
-                    const candidate = {
-                        ...r,
-                        comment: resolvedComment
-                    };
-                    const existing = bestByUser[r.username];
-                    if (!existing || candidate.score > existing.score || (candidate.score === existing.score && candidate.timeSeconds < existing.timeSeconds)) {
-                        bestByUser[r.username] = candidate;
-                    }
-                });
-
-                const currentUser = getCurrentUser();
-                if (currentUser !== DEFAULT_GUEST_ID) {
-                    const localTop5 = getPersonalTimeAttackTop5(rangeKey);
-                    if (localTop5.length > 0) {
-                        const localBest = localTop5[0];
-                        const cloudBest = bestByUser[currentUser];
-                        const myLatestComment = String(localBest.comment || getMyComment() || "").trim();
-                        if (!cloudBest || localBest.score > cloudBest.score || (localBest.score === cloudBest.score && localBest.timeSeconds < cloudBest.timeSeconds)) {
-                            bestByUser[currentUser] = {
-                                username: currentUser,
-                                score: localBest.score,
-                                total: localBest.total,
-                                timeSeconds: localBest.timeSeconds,
-                                comment: myLatestComment
-                            };
-                        } else if (myLatestComment && !cloudBest.comment) {
-                            cloudBest.comment = myLatestComment;
-                        }
-                    }
-                }
-
-                const rankings = Object.values(bestByUser)
-                    .sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds))
-                    .slice(0, 5);
-                
-                listContainer.innerHTML = '';
-                if (rankings.length === 0) {
-                    listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b;">まだ記録がありません。一番乗りを目指そう！</p>';
-                    return;
-                }
-
-                rankings.forEach((r, idx) => {
-                    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
-                    const rankNumStr = `${idx + 1}.`;
-                    const timeStr = formatStopwatchTime(r.timeSeconds);
-
-                    const div = document.createElement('div');
-                    div.className = 'ranking-item';
-
-                    if (r.username === currentUser && currentUser !== DEFAULT_GUEST_ID) {
-                        div.classList.add('highlight-user');
-                    }
-
-                    const cText = r.comment ? r.comment : '';
-
-                    div.innerHTML = `
-                        <div class="rank-top-row">
-                            <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
-                                <span class="rank-medal-col">${medal}</span>
-                                <span class="rank-num-col">${rankNumStr}</span>
-                                <span>${r.username}</span>
-                            </div>
-                            <div style="color: #c2410c; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
-                        </div>
-                        ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
-                    `;
-                    listContainer.appendChild(div);
-                });
-            }
-        } catch (e) {
-            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #dc2626;">ランキングの取得に失敗しました</p>';
-        }
-    }
-
-    async function sendTestResultToGAS(testRange, score, total, timeSeconds, comment = "") {
-        const user = getCurrentUser();
-        if (user === DEFAULT_GUEST_ID) return;
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
-
-        try {
-            const payload = {
-                action: "saveTestResult",
-                uniquePerUser: true,
-                username: user,
-                testRange: testRange,
-                score: score,
-                total: total,
-                timeSeconds: timeSeconds,
-                comment: comment
-            };
-            await fetch(GAS_WEB_APP_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify(payload)
-            });
-        } catch (err) {
-            console.error("テスト結果送信エラー:", err);
-        }
-    }
-
-    async function syncToGAS(targetUser = null, targetMap = null) {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
-        const user = targetUser || getCurrentUser();
-        if (user === DEFAULT_GUEST_ID) return;
-
-        const mapToSave = targetMap !== null ? targetMap : getWordHistoryMap();
-        try {
-            const payload = {
-                action: "save",
-                username: user,
-                userMap: mapToSave
-            };
-            await fetch(GAS_WEB_APP_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify(payload)
-            });
-        } catch (err) {
-            console.error("クラウド自動保存エラー:", err);
-        }
-    }
-
-    async function deleteFromGAS(targetUser) {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
-        if (!targetUser || targetUser === DEFAULT_GUEST_ID) return;
-        try {
-            const payload = {
-                action: "delete",
-                username: targetUser
-            };
-            await fetch(GAS_WEB_APP_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify(payload)
-            });
-        } catch (err) {
-            console.error("クラウド削除エラー:", err);
-        }
-    }
-
-    function getNormalizedDataString(mapObj) {
-        if (!mapObj || typeof mapObj !== 'object') return "{}";
-        const copy = { ...mapObj };
-        delete copy._updatedAt;
-        return JSON.stringify(copy);
-    }
-
-    function hasWordData(mapObj) {
-        if (!mapObj || typeof mapObj !== 'object') return false;
-        const keys = Object.keys(mapObj).filter(k => k !== '_updatedAt' && k !== '_timeAttackRecords' && k !== '_comment');
-        return keys.length > 0;
-    }
-
-    async function openNewIdRegistration() {
-        const allData = await fetchAllGASData();
-        while (true) {
-            const newName = await showCustomPrompt("ナマエヲ イレテクダサイ", "", true);
-            if (newName === null) return;
-            if (!newName) continue;
-
-            const existsInCloud = Object.prototype.hasOwnProperty.call(allData, newName);
-            const existsInLocal = localStorage.getItem(`vocab_map_${newName}`) !== null;
-
-            if (newName === DEFAULT_GUEST_ID || existsInCloud || existsInLocal) {
-                await showCustomAlert("ソノ ナマエ ハ スデ ニ 使ワレテイル");
-                continue;
-            }
-
-            const currentUser = getCurrentUser();
-            let initialMap = {};
-            if (currentUser === DEFAULT_GUEST_ID) {
-                initialMap = getWordHistoryMap();
-            }
-            initialMap._updatedAt = Date.now();
-
-            localStorage.setItem('vocab_current_user', newName);
-            localStorage.setItem(`vocab_map_${newName}`, JSON.stringify(initialMap));
-            await syncToGAS(newName, initialMap);
-
-            document.getElementById('current-user-display').innerText = `ログイン中: ${newName}`;
-            updateOverallStats();
-            await showCustomAlert(`「${newName}」ヲ トウロクシタ！`);
-            break;
-        }
-    }
-
-    function importDataFromFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-            try {
-                const importedData = JSON.parse(e.target.result);
-                importedData._updatedAt = Date.now();
-                const user = getCurrentUser();
-                localStorage.setItem(`vocab_map_${user}`, JSON.stringify(importedData));
-                await syncToGAS(user, importedData);
-                await showCustomAlert(`「${user}」ノ データ ヲ フクゲンシタ！`);
-                location.reload();
-            } catch (err) {
-                await showCustomAlert("ファイルノ 読ミ込ミ ニ 失敗シタ。");
-            }
-        };
-        reader.readAsText(file);
-        event.target.value = "";
-    }
-
-    async function exportDataToFile() {
-        const user = getCurrentUser();
-        const data = localStorage.getItem(`vocab_map_${user}`) || "{}";
-        const fileName = `mikan_seijin_backup_${user}.json`;
-
-        const blob = new Blob([data], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        await showCustomAlert(`ダウンロードフォルダにホゾンシタ。`);
-    }
-
-    async function changeUserIdFlow() {
-        const oldUser = getCurrentUser();
-        const allData = await fetchAllGASData();
-
-        while (true) {
-            const newName = await showCustomPrompt("新シイ 名前（ID名）ヲ 入力シテクダサイ:", oldUser, true);
-            if (newName === null) return;
-            if (!newName || newName === oldUser) return;
-
-            const existsInCloud = Object.prototype.hasOwnProperty.call(allData, newName);
-            const existsInLocal = localStorage.getItem(`vocab_map_${newName}`) !== null;
-
-            if (newName === DEFAULT_GUEST_ID || existsInCloud || existsInLocal) {
-                await showCustomAlert("ソノ 名前 ハ 既 ニ 使ワレテイル。");
-                continue;
-            }
-
-            const currentData = getWordHistoryMap();
-            currentData._updatedAt = Date.now();
-            localStorage.setItem(`vocab_map_${newName}`, JSON.stringify(currentData));
-            localStorage.removeItem(`vocab_map_${oldUser}`);
-            localStorage.setItem('vocab_current_user', newName);
-
-            await syncToGAS(newName, currentData);
-            if (oldUser !== DEFAULT_GUEST_ID) {
-                await deleteFromGAS(oldUser);
-            }
-
-            document.getElementById('current-user-display').innerText = `ログイン中: ${newName}`;
-            await showCustomAlert(`ID名 ヲ「${newName}」ニ 変更シタ。`);
-            break;
-        }
-    }
-
-    async function switchUserIdFlow() {
-        const targetName = await showCustomPrompt("切替エル 名前（ID名）ヲ 入力シテクダサイ:", "", true);
-        if (targetName === null || !targetName) return;
-
-        const allData = await fetchAllGASData();
-        const existsInCloud = Object.prototype.hasOwnProperty.call(allData, targetName);
-
-        if (!existsInCloud) {
-            await showCustomAlert("ソノ 名前 ハ ナイ。");
-            return;
-        }
-
-        localStorage.setItem('vocab_current_user', targetName);
-        localStorage.setItem(`vocab_map_${targetName}`, JSON.stringify(allData[targetName]));
-        document.getElementById('current-user-display').innerText = `ログイン中: ${targetName}`;
-        updateOverallStats();
-        hideHistoryScreen();
-        showModeSelect();
-        await showCustomAlert(`「${targetName}」ニ 切替エタ。`);
-    }
-
-    async function deleteCurrentUserDataFlow() {
-        const confirmed = await showCustomConfirmYesNo("ホントウ ニ ケス ノ カ？");
-        if (!confirmed) return;
-
-        const user = getCurrentUser();
-        localStorage.removeItem(`vocab_map_${user}`);
-        await deleteFromGAS(user);
-
-        localStorage.setItem('vocab_current_user', DEFAULT_GUEST_ID);
-        document.getElementById('current-user-display').innerText = `ログイン中: ${DEFAULT_GUEST_ID}`;
-        updateOverallStats();
-        hideHistoryScreen();
-        showModeSelect();
-        await showCustomAlert("データ ヲ 削除シタ。");
-    }
-
-    async function initAppSession() {
-        const oldGuestData = localStorage.getItem('vocab_map_チキュウジン1');
-        if (oldGuestData && !localStorage.getItem('vocab_map_ゲスト')) {
-            localStorage.setItem('vocab_map_ゲスト', oldGuestData);
-            localStorage.removeItem('vocab_map_チキュウジン1');
-        }
-        if (localStorage.getItem('vocab_current_user') === 'チキュウジン1') {
-            localStorage.setItem('vocab_current_user', 'ゲスト');
-        }
-
-        const user = await ensureInitialUser();
-        document.getElementById('current-user-display').innerText = `ログイン中: ${user}`;
-
-        const currentUserKey = `vocab_map_${user}`;
-        const currentLocalData = localStorage.getItem(currentUserKey);
-
-        const oldCommonData = localStorage.getItem('vocab_map');
-        if (oldCommonData && (!currentLocalData || currentLocalData === "{}")) {
-            localStorage.setItem(currentUserKey, oldCommonData);
-        }
-
-        showModeSelect();
-        fetchAppSettings();
-
-        if (user !== DEFAULT_GUEST_ID) {
-            const allData = await fetchAllGASData();
-            const cloudObj = allData[user];
-
-            if (cloudObj && hasWordData(cloudObj)) {
-                const latestLocalStr = localStorage.getItem(currentUserKey);
-                let localObj = {};
-                try {
-                    localObj = latestLocalStr ? JSON.parse(latestLocalStr) : {};
-                } catch (e) {
-                    localObj = {};
-                }
-
-                if (!hasWordData(localObj)) {
-                    localStorage.setItem(currentUserKey, JSON.stringify(cloudObj));
-                    updateOverallStats();
-                } else {
-                    const localTime = localObj._updatedAt || 0;
-                    const cloudTime = cloudObj._updatedAt || 0;
-                    const isContentDifferent = getNormalizedDataString(localObj) !== getNormalizedDataString(cloudObj);
-                    const isDeviceOlder = (cloudTime > localTime) || (cloudTime === 0 && localTime === 0 && isContentDifferent);
-
-                    if (isDeviceOlder && isContentDifferent) {
-                        const shouldUpdate = await showCustomConfirmYesNo("クラウドに新しいデータがあります。\n更新しますか？");
-                        if (shouldUpdate) {
-                            localStorage.setItem(currentUserKey, JSON.stringify(cloudObj));
-                            updateOverallStats();
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // 達成率ランキング：一言コメントあり（吹き出しなし）
-    async function showRankingScreen() {
-        const listContainer = document.getElementById('ranking-list');
-        listContainer.innerHTML = '<p style="text-align:center;">データ ヲ 集計中...</p>';
-        document.getElementById('ranking-screen').style.display = 'flex';
-
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) {
-            listContainer.innerHTML = '<p style="text-align:center; color:#dc2626;">※GAS の URL ガ 未設定デス。</p>';
-            return;
-        }
-
-        try {
-            const allData = await fetchAllGASData();
-            const ranking = [];
-
-            Object.keys(allData).forEach(uName => {
-                const map = allData[uName];
-                let pts = 0;
-                wordsData.forEach(w => {
-                    pts += getWordCorrectPoints(map[w.english]);
-                });
-                const maxPts = Math.max(1, wordsData.length * 11);
-                const rateVal = Math.min(100, (pts / maxPts) * 100);
-                const level = Math.min(MAX_LEVEL, Math.floor(pts / POINTS_PER_LEVEL) + 1);
-                const comment = String((map && map._comment) || "");
-                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts, level: level, comment: comment });
-            });
-
-            ranking.sort((a, b) => b.rateVal - a.rateVal || b.pts - a.pts);
-
-            listContainer.innerHTML = '';
-            if (ranking.length === 0) {
-                listContainer.innerHTML = '<p style="text-align:center;">マダ 登録データ ガ アリマセン。</p>';
-                return;
-            }
-
-            const currentUser = getCurrentUser();
-
-            ranking.forEach((r, idx) => {
-                const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
-                const rankNumStr = `${idx + 1}.`;
-                const div = document.createElement('div');
-                div.className = 'ranking-item';
-
-                if (r.name === currentUser && currentUser !== DEFAULT_GUEST_ID) {
-                    div.classList.add('highlight-user');
-                }
-
-                const cText = r.comment ? r.comment : '';
-
-                div.innerHTML = `
-                    <div class="rank-top-row">
-                        <div class="rank-left-group" style="font-weight:bold; font-size:0.98rem;">
-                            <span class="rank-medal-col">${medal}</span>
-                            <span class="rank-num-col">${rankNumStr}</span>
-                            <span>${r.name}</span>
-                            <span style="font-size:0.78rem; color:#0d9488; margin-left:4px;">Lv.${r.level}</span>
-                        </div>
-                        <div style="font-weight:bold; color:#c2410c;">${r.rateStr}% (${r.pts} pt)</div>
-                    </div>
-                    ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
-                `;
-                listContainer.appendChild(div);
-            });
-        } catch (e) {
-            listContainer.innerHTML = '<p style="text-align:center; color:#dc2626;">ランキング データ ノ 読ミ込ミ ニ 失敗シタ。</p>';
-        }
-    }
-
-    function hideRankingScreen() {
-        document.getElementById('ranking-screen').style.display = 'none';
-    }
-
-    function getWordHistoryMap() {
-        const userKey = `vocab_map_${getCurrentUser()}`;
-        return JSON.parse(localStorage.getItem(userKey)) || {};
-    }
-
-    function saveWordHistoryMap(map) {
-        map._updatedAt = Date.now();
-        const userKey = `vocab_map_${getCurrentUser()}`;
-        localStorage.setItem(userKey, JSON.stringify(map));
-        syncToGAS();
-    }
-
-    // ★ここにお手持ちの全単語データを貼り付けてください
+    // ★ここにお手持ちの全2,300語データを貼り付けてください
     const wordsData = [
 
     { test: "1-50", chapter: "1-10", number: 1, english: "agree", japanese: "賛成する", detail: "[自] ①賛成する ②（主語の中で）意見が一致する ③（with ～）（気候，食べ物が）（～に）合う" },
@@ -4355,23 +3571,1106 @@
 
     ];
 
-    let currentMode = "";
-    let currentTargetName = "";
-    let currentChapterOrRange = "";
-    let selectedBlock400 = "";
-    let selectedBlock50 = "";
-    let currentQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let mistakeList = [];
-    let sessionWords = [];
-    let currentSelectedQuizType = "ja_choice";
+    // 単語名から600語ブロック番号（0, 1, 2...）を引く辞書
+    const wordToBlockIndex = {};
+    let maxBlockIndex = 0;
+    wordsData.forEach((w, idx) => {
+        const num = Number(w.number) || (idx + 1);
+        const bIdx = Math.max(0, Math.floor((num - 1) / BLOCK_SIZE));
+        wordToBlockIndex[w.english] = bIdx;
+        if (bIdx > maxBlockIndex) maxBlockIndex = bIdx;
+    });
 
-    const maxHistoryCounts = {
-        ja_choice: 4,
-        en_choice: 4,
-        en_typing: 3
-    };
+    function getBlockIndexForWord(wordKey) {
+        if (Object.prototype.hasOwnProperty.call(wordToBlockIndex, wordKey)) {
+            return wordToBlockIndex[wordKey];
+        }
+        return 0;
+    }
+
+    function getBaseLocalKey(username) {
+        return `vocab_map_${username}`;
+    }
+
+    function getBlockLocalKey(username, blockIdx) {
+        return `vocab_map_${username}__b${blockIdx}`;
+    }
+
+    function getBlockGasUsername(username, blockIdx) {
+        return `${username}#${blockIdx}`;
+    }
+
+    function getAllBlockIndices() {
+        const list = [];
+        for (let i = 0; i <= maxBlockIndex; i++) list.push(i);
+        return list;
+    }
+
+    // --- 短縮形式 / 旧形式 変換ヘルパー ---
+    function extractHistoryArray(hObj, fullKey, shortKey) {
+        if (!hObj) return [];
+        if (Array.isArray(hObj)) {
+            return fullKey === 'ja_choice' ? hObj.map(v => Boolean(v)) : [];
+        }
+        const raw = Array.isArray(hObj[shortKey]) ? hObj[shortKey] : (Array.isArray(hObj[fullKey]) ? hObj[fullKey] : []);
+        return raw.map(v => Boolean(v));
+    }
+
+    function getMapUpdatedAt(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return 0;
+        return Number(mapObj._u ?? mapObj._updatedAt ?? 0) || 0;
+    }
+
+    function getMapComment(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return "";
+        return String(mapObj._c ?? mapObj._comment ?? "").trim();
+    }
+
+    function getMapTimeAttackStore(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return {};
+        const store = mapObj._ta ?? mapObj._timeAttackRecords;
+        return (store && typeof store === 'object') ? store : {};
+    }
+
+    function compactWordEntry(entry) {
+        if (!entry) return null;
+        const jArr = extractHistoryArray(entry, 'ja_choice', 'j').slice(-maxHistoryCounts.ja_choice).map(v => v ? 1 : 0);
+        const eArr = extractHistoryArray(entry, 'en_choice', 'e').slice(-maxHistoryCounts.en_choice).map(v => v ? 1 : 0);
+        const tArr = extractHistoryArray(entry, 'en_typing', 't').slice(-maxHistoryCounts.en_typing).map(v => v ? 1 : 0);
+
+        const wordCompact = {};
+        if (jArr.length > 0) wordCompact.j = jArr;
+        if (eArr.length > 0) wordCompact.e = eArr;
+        if (tArr.length > 0) wordCompact.t = tArr;
+
+        return Object.keys(wordCompact).length > 0 ? wordCompact : null;
+    }
+
+    function compactUserMapForStorage(rawMap) {
+        if (!rawMap || typeof rawMap !== 'object') return {};
+        const compact = {};
+
+        const updatedAt = getMapUpdatedAt(rawMap) || Date.now();
+        compact._u = updatedAt;
+
+        const comment = getMapComment(rawMap);
+        if (comment) {
+            compact._c = comment.slice(0, 40);
+        }
+
+        const taStore = getMapTimeAttackStore(rawMap);
+        const compactTa = {};
+        Object.keys(taStore).forEach(rangeKey => {
+            const list = Array.isArray(taStore[rangeKey]) ? taStore[rangeKey] : [];
+            const normalized = list
+                .map(rec => ({
+                    s: Number(rec.s ?? rec.score ?? 0),
+                    n: Number(rec.n ?? rec.total ?? 20),
+                    t: Number(Number(rec.t ?? rec.timeSeconds ?? 0).toFixed(2)),
+                    d: Number(rec.d ?? rec.recordedAt ?? 0)
+                }))
+                .sort((a, b) => (b.s - a.s) || (a.t - b.t))
+                .slice(0, 5);
+            if (normalized.length > 0) {
+                compactTa[rangeKey] = normalized;
+            }
+        });
+        if (Object.keys(compactTa).length > 0) {
+            compact._ta = compactTa;
+        }
+
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
+        Object.keys(rawMap).forEach(key => {
+            if (reserved.has(key)) return;
+            const cWord = compactWordEntry(rawMap[key]);
+            if (cWord) {
+                compact[key] = cWord;
+            }
+        });
+
+        return compact;
+    }
+
+    // 全体マップを「ベース（メタ情報）」と「各600語ブロック」に分割する
+    function splitMapIntoPartitions(fullMap, updatedAtVal = Date.now()) {
+        const compacted = compactUserMapForStorage({ ...(fullMap || {}), _u: updatedAtVal });
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
+
+        const basePart = { _u: updatedAtVal };
+        if (compacted._c) basePart._c = compacted._c;
+        if (compacted._ta) basePart._ta = compacted._ta;
+
+        const blockParts = {};
+        getAllBlockIndices().forEach(bIdx => {
+            blockParts[bIdx] = { _u: updatedAtVal };
+        });
+
+        Object.keys(compacted).forEach(key => {
+            if (reserved.has(key)) return;
+            const bIdx = getBlockIndexForWord(key);
+            if (!blockParts[bIdx]) {
+                blockParts[bIdx] = { _u: updatedAtVal };
+            }
+            blockParts[bIdx][key] = compacted[key];
+        });
+
+        return { basePart, blockParts };
+    }
+
+    function safeParseJson(str) {
+        if (!str) return null;
+        try {
+            return JSON.parse(str);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // ローカルのベース＋全ブロックを結合して1つのマップとして返す（旧1本化データがあれば自動分割）
+    function getWordHistoryMapForUser(username) {
+        const baseKey = getBaseLocalKey(username);
+        const rawBase = safeParseJson(localStorage.getItem(baseKey)) || {};
+        const merged = { ...rawBase };
+
+        let needsMigration = false;
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
+        Object.keys(rawBase).forEach(k => {
+            if (!reserved.has(k)) needsMigration = true;
+        });
+
+        getAllBlockIndices().forEach(bIdx => {
+            const bRaw = safeParseJson(localStorage.getItem(getBlockLocalKey(username, bIdx)));
+            if (bRaw && typeof bRaw === 'object') {
+                Object.keys(bRaw).forEach(k => {
+                    if (k === '_u' || k === '_updatedAt') return;
+                    merged[k] = bRaw[k];
+                });
+            }
+        });
+
+        if (needsMigration) {
+            const migratedAt = getMapUpdatedAt(rawBase) || Date.now();
+            const { basePart, blockParts } = splitMapIntoPartitions(merged, migratedAt);
+            localStorage.setItem(baseKey, JSON.stringify(basePart));
+            Object.keys(blockParts).forEach(bIdx => {
+                localStorage.setItem(getBlockLocalKey(username, bIdx), JSON.stringify(blockParts[bIdx]));
+            });
+        }
+
+        return merged;
+    }
+
+    function getWordHistoryMap() {
+        return getWordHistoryMapForUser(getCurrentUser());
+    }
+
+    function getPartitionBodyWithoutMeta(obj) {
+        if (!obj || typeof obj !== 'object') return "{}";
+        const copy = { ...obj };
+        delete copy._u;
+        delete copy._updatedAt;
+        return JSON.stringify(copy);
+    }
+
+    // 変更があったパーティション（ベース / 各600語ブロック）だけを保存・同期する
+    function saveWordHistoryMap(map, options = {}) {
+        const user = options.username || getCurrentUser();
+        const nowTs = options.updatedAt || Date.now();
+        const shouldSync = options.sync !== false;
+
+        const prevBase = safeParseJson(localStorage.getItem(getBaseLocalKey(user))) || {};
+        const prevBlocks = {};
+        getAllBlockIndices().forEach(bIdx => {
+            prevBlocks[bIdx] = safeParseJson(localStorage.getItem(getBlockLocalKey(user, bIdx))) || {};
+        });
+
+        const { basePart, blockParts } = splitMapIntoPartitions(map, nowTs);
+
+        const baseChanged = getPartitionBodyWithoutMeta(prevBase) !== getPartitionBodyWithoutMeta(basePart);
+        localStorage.setItem(getBaseLocalKey(user), JSON.stringify(basePart));
+
+        const changedBlockIndices = [];
+        Object.keys(blockParts).forEach(bIdxStr => {
+            const bIdx = Number(bIdxStr);
+            const prevB = prevBlocks[bIdx] || {};
+            const nextB = blockParts[bIdx];
+            if (getPartitionBodyWithoutMeta(prevB) !== getPartitionBodyWithoutMeta(nextB)) {
+                changedBlockIndices.push(bIdx);
+            }
+            localStorage.setItem(getBlockLocalKey(user, bIdx), JSON.stringify(nextB));
+        });
+
+        if (shouldSync && user !== DEFAULT_GUEST_ID) {
+            const tasks = [];
+            if (baseChanged || options.forceAll) {
+                tasks.push(syncToGAS(user, basePart));
+            }
+            const targets = options.forceAll ? Object.keys(blockParts).map(Number) : changedBlockIndices;
+            targets.forEach(bIdx => {
+                tasks.push(syncToGAS(getBlockGasUsername(user, bIdx), blockParts[bIdx]));
+            });
+            if (tasks.length > 0) {
+                return Promise.all(tasks);
+            }
+        }
+        return Promise.resolve();
+    }
+
+    // GAS側の全行（ベース行 + `名前#0` などのブロック行）をユーザー単位のマップに集約する
+    function assembleUsersFromGAS(rawGasData) {
+        if (!rawGasData || typeof rawGasData !== 'object') return {};
+        const assembled = {};
+
+        Object.keys(rawGasData).forEach(rawKey => {
+            const rowObj = rawGasData[rawKey];
+            if (!rowObj || typeof rowObj !== 'object') return;
+
+            const hashPos = rawKey.lastIndexOf('#');
+            if (hashPos > 0) {
+                const baseName = rawKey.slice(0, hashPos);
+                if (!assembled[baseName]) assembled[baseName] = {};
+                const rowTime = getMapUpdatedAt(rowObj);
+                if (rowTime > getMapUpdatedAt(assembled[baseName])) {
+                    assembled[baseName]._u = rowTime;
+                }
+                Object.keys(rowObj).forEach(k => {
+                    if (k === '_u' || k === '_updatedAt') return;
+                    assembled[baseName][k] = rowObj[k];
+                });
+            } else {
+                if (!assembled[rawKey]) assembled[rawKey] = {};
+                const prevTime = getMapUpdatedAt(assembled[rawKey]);
+                const rowTime = getMapUpdatedAt(rowObj);
+                assembled[rawKey] = {
+                    ...rowObj,
+                    ...assembled[rawKey],
+                    _u: Math.max(prevTime, rowTime)
+                };
+            }
+        });
+
+        return assembled;
+    }
+
+    function formatStopwatchTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = Math.floor(totalSeconds % 60);
+        const tenths = Math.floor((totalSeconds * 10) % 10);
+        const mStr = String(mins).padStart(2, '0');
+        const sStr = String(secs).padStart(2, '0');
+        return `${mStr}:${sStr}.${tenths}`;
+    }
+
+    function startLiveTimer() {
+        stopLiveTimer();
+        testStartTime = Date.now();
+        const timerEl = document.getElementById('live-timer');
+        if (timerEl) {
+            timerEl.style.display = 'block';
+            timerEl.innerText = '⏱️ 00:00.0';
+        }
+        
+        timerInterval = setInterval(() => {
+            const currentSec = (Date.now() - testStartTime) / 1000;
+            if (timerEl) {
+                timerEl.innerText = `⏱️ ${formatStopwatchTime(currentSec)}`;
+            }
+        }, 100);
+    }
+
+    function stopLiveTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function showCustomAlert(message) {
+        return new Promise(resolve => {
+            const backdrop = document.getElementById('custom-dialog');
+            const msgEl = document.getElementById('custom-dialog-msg');
+            const inputEl = document.getElementById('custom-dialog-input');
+            const btnsEl = document.getElementById('custom-dialog-btns');
+
+            msgEl.innerText = message;
+            inputEl.style.display = 'none';
+            btnsEl.innerHTML = `<button class="btn primary-btn" id="cd-ok">OK</button>`;
+            backdrop.style.display = 'flex';
+
+            document.getElementById('cd-ok').onclick = () => {
+                backdrop.style.display = 'none';
+                resolve();
+            };
+        });
+    }
+
+    function showCustomConfirmYesNo(message) {
+        return new Promise(resolve => {
+            const backdrop = document.getElementById('custom-dialog');
+            const msgEl = document.getElementById('custom-dialog-msg');
+            const inputEl = document.getElementById('custom-dialog-input');
+            const btnsEl = document.getElementById('custom-dialog-btns');
+
+            msgEl.innerText = message;
+            inputEl.style.display = 'none';
+            btnsEl.innerHTML = `
+                <button class="btn danger-btn" id="cd-yes" style="margin-top:0;">ハイ</button>
+                <button class="btn back-btn" id="cd-no" style="margin-top:0;">イイエ</button>
+            `;
+            backdrop.style.display = 'flex';
+
+            document.getElementById('cd-yes').onclick = () => {
+                backdrop.style.display = 'none';
+                resolve(true);
+            };
+            document.getElementById('cd-no').onclick = () => {
+                backdrop.style.display = 'none';
+                resolve(false);
+            };
+        });
+    }
+
+    function showCustomPrompt(message, defaultValue = "", allowCancel = true) {
+        return new Promise(resolve => {
+            const backdrop = document.getElementById('custom-dialog');
+            const msgEl = document.getElementById('custom-dialog-msg');
+            const inputEl = document.getElementById('custom-dialog-input');
+            const btnsEl = document.getElementById('custom-dialog-btns');
+
+            msgEl.innerText = message;
+            inputEl.style.display = 'block';
+            inputEl.value = defaultValue;
+            
+            if (allowCancel) {
+                btnsEl.innerHTML = `
+                    <button class="btn primary-btn" id="cd-submit">ケッテイ</button>
+                    <button class="btn back-btn" id="cd-cancel" style="margin-top:0;">キャンセル</button>
+                `;
+            } else {
+                btnsEl.innerHTML = `<button class="btn primary-btn" id="cd-submit">ケッテイ</button>`;
+            }
+            
+            backdrop.style.display = 'flex';
+            setTimeout(() => inputEl.focus(), 50);
+
+            document.getElementById('cd-submit').onclick = () => {
+                const val = inputEl.value.trim();
+                backdrop.style.display = 'none';
+                resolve(val);
+            };
+            if (allowCancel) {
+                document.getElementById('cd-cancel').onclick = () => {
+                    backdrop.style.display = 'none';
+                    resolve(null);
+                };
+            }
+        });
+    }
+
+    function getCurrentUser() {
+        return (localStorage.getItem('vocab_current_user') || DEFAULT_GUEST_ID).trim();
+    }
+
+    function getMyComment() {
+        const map = getWordHistoryMap();
+        return getMapComment(map);
+    }
+
+    async function saveMyPageComment() {
+        const input = document.getElementById('mypage-comment-input');
+        const val = input ? input.value.trim().slice(0, 40) : "";
+        const map = getWordHistoryMap();
+        map._c = val;
+        map._comment = val;
+        await saveWordHistoryMap(map);
+        await showCustomAlert("一言コメントを保存しました！");
+    }
+
+    function showMyPageScreen() {
+        const stats = getTotalPointsAndLevel();
+        document.getElementById('mypage-id-val').innerText = getCurrentUser();
+        document.getElementById('mypage-level-val').innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''}`;
+        document.getElementById('mypage-next-pt-val').innerText = stats.level >= MAX_LEVEL ? 'MAX達成！' : `${stats.nextLevelNeedPt} pt`;
+        document.getElementById('mypage-total-pt-val').innerText = `${stats.totalPoints} pt`;
+        document.getElementById('mypage-rate-val').innerText = `${stats.rate.toFixed(1)}%`;
+        document.getElementById('mypage-comment-input').value = getMyComment();
+        document.getElementById('mypage-screen').style.display = 'flex';
+    }
+
+    function hideMyPageScreen() {
+        document.getElementById('mypage-screen').style.display = 'none';
+    }
+
+    async function ensureInitialUser() {
+        let user = localStorage.getItem('vocab_current_user');
+        if (!user) {
+            user = DEFAULT_GUEST_ID;
+            localStorage.setItem('vocab_current_user', user);
+            await showCustomAlert("新規ID登録するとデータのクラウド保存、ランキングに参加できます！");
+        }
+        return user;
+    }
+
+    async function fetchAllGASData() {
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return {};
+        try {
+            const res = await fetch(GAS_WEB_APP_URL);
+            if (res.ok) {
+                const rawJson = await res.json();
+                return assembleUsersFromGAS(rawJson);
+            }
+        } catch (err) {
+            console.error("クラウド取得エラー:", err);
+        }
+        return {};
+    }
+
+    function withCacheBust(url) {
+        if (!url) return "";
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}_t=${Date.now()}`;
+    }
+
+    function applyBattleBossImage(url) {
+        const bossImg = document.getElementById('battle-boss-img');
+        const bossEmoji = document.getElementById('battle-boss-emoji');
+        if (!bossImg) return;
+        if (url) {
+            bossImg.src = withCacheBust(url);
+            bossImg.onload = () => {
+                bossImg.style.display = 'block';
+                if (bossEmoji) bossEmoji.style.display = 'none';
+            };
+            bossImg.onerror = () => {
+                bossImg.style.display = 'none';
+                if (bossEmoji) bossEmoji.style.display = 'block';
+            };
+        }
+    }
+
+    async function fetchAppSettings() {
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=getSettings`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.notice) {
+                    const el = document.getElementById('home-mikan-speech');
+                    if (el) el.innerText = `＼${data.notice}／`;
+                }
+                if (data && data.timeAttackRange) {
+                    featuredTimeAttackRange = data.timeAttackRange;
+                    const btnEl = document.getElementById('timeattack-lobby-btn');
+                    if (btnEl) {
+                        btnEl.innerHTML = `⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 ${featuredTimeAttackRange})</span>`;
+                    }
+                }
+                if (data && data.homeMikanImageUrl) {
+                    const homeImg = document.getElementById('home-mikan-img');
+                    if (homeImg) {
+                        homeImg.src = withCacheBust(data.homeMikanImageUrl);
+                        homeImg.style.display = 'block';
+                    }
+                }
+                if (data && data.resultMikanImageUrl) {
+                    const bustResultUrl = withCacheBust(data.resultMikanImageUrl);
+                    document.querySelectorAll('.result-mikan-img').forEach(img => {
+                        img.src = bustResultUrl;
+                        img.style.display = 'block';
+                    });
+                }
+                const battleB6Url = data && (
+                    data.battleMikanImageUrl ||
+                    data.battleImageUrl ||
+                    data.bossImageUrl ||
+                    data.b6 ||
+                    data.B6 ||
+                    data.settingsB6 ||
+                    data.resultMikanImageUrl ||
+                    data.homeMikanImageUrl ||
+                    ""
+                );
+                if (battleB6Url) {
+                    applyBattleBossImage(battleB6Url);
+                }
+            }
+        } catch (err) {
+            console.error("設定取得エラー:", err);
+        }
+    }
+
+    function normalizeTimeAttackList(rangeKey) {
+        const map = getWordHistoryMap();
+        const store = getMapTimeAttackStore(map);
+        const rawList = Array.isArray(store[rangeKey]) ? store[rangeKey] : [];
+        return rawList.map(rec => ({
+            score: Number(rec.score ?? rec.s ?? 0),
+            total: Number(rec.total ?? rec.n ?? 20),
+            timeSeconds: Number(rec.timeSeconds ?? rec.t ?? 0),
+            recordedAt: Number(rec.recordedAt ?? rec.d ?? 0)
+        }));
+    }
+
+    function recordPersonalTimeAttack(rangeKey, scoreVal, totalVal, timeSecondsVal) {
+        const map = getWordHistoryMap();
+        const store = getMapTimeAttackStore(map);
+        const currentList = normalizeTimeAttackList(rangeKey);
+
+        const newRecord = {
+            score: scoreVal,
+            total: totalVal,
+            timeSeconds: Number(timeSecondsVal.toFixed(2)),
+            recordedAt: Date.now()
+        };
+
+        currentList.push(newRecord);
+        currentList.sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds));
+        const top5 = currentList.slice(0, 5);
+
+        store[rangeKey] = top5.map(r => ({
+            s: r.score,
+            n: r.total,
+            t: r.timeSeconds,
+            d: r.recordedAt
+        }));
+        map._ta = store;
+        map._timeAttackRecords = store;
+
+        saveWordHistoryMap(map);
+        return {
+            bestRecord: top5[0],
+            top5: top5,
+            currentRecord: newRecord
+        };
+    }
+
+    function getPersonalTimeAttackTop5(rangeKey) {
+        return normalizeTimeAttackList(rangeKey)
+            .sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds))
+            .slice(0, 5);
+    }
+
+    function renderPersonalTimeAttackRanking(rangeKey, containerId, targetHighlight = null) {
+        const listContainer = document.getElementById(containerId);
+        if (!listContainer) return;
+
+        const records = getPersonalTimeAttackTop5(rangeKey);
+        listContainer.innerHTML = '';
+
+        if (records.length === 0) {
+            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b; margin: 4px 0;">まだ自分の記録がありません</p>';
+            return;
+        }
+
+        records.forEach((r, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
+            const rankNumStr = `${idx + 1}.`;
+            const timeStr = formatStopwatchTime(r.timeSeconds);
+
+            const div = document.createElement('div');
+            div.className = 'ranking-item';
+
+            if (targetHighlight && targetHighlight.score === r.score && Math.abs(targetHighlight.timeSeconds - r.timeSeconds) < 0.05) {
+                div.classList.add('highlight-user');
+            }
+
+            const dateStr = r.recordedAt ? new Date(r.recordedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) : '';
+
+            div.innerHTML = `
+                <div class="rank-top-row">
+                    <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
+                        <span class="rank-medal-col">${medal}</span>
+                        <span class="rank-num-col">${rankNumStr}</span>
+                        <span>${getCurrentUser()}</span>
+                        ${dateStr ? `<span style="font-size: 0.72rem; color: #78716c; font-weight: normal; margin-left: 4px;">(${dateStr})</span>` : ''}
+                    </div>
+                    <div style="color: #92400e; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
+                </div>
+            `;
+            listContainer.appendChild(div);
+        });
+    }
+
+    async function fetchChapterRanking(rangeKey, containerId, targetHighlight = null) {
+        const listContainer = document.getElementById(containerId);
+        listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b;">ランキング読込中...</p>';
+
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) {
+            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #dc2626;">※GAS未設定</p>';
+            return;
+        }
+
+        try {
+            const allUserData = await fetchAllGASData();
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=getRanking&range=${encodeURIComponent(rangeKey)}`);
+            if (res.ok) {
+                const data = await res.json();
+                const rawRankings = data.rankings || [];
+
+                const bestByUser = {};
+                rawRankings.forEach(r => {
+                    const userCommentFromMap = getMapComment(allUserData && allUserData[r.username]);
+                    const resolvedComment = String(r.comment || r.message || r.note || userCommentFromMap || "").trim();
+                    const candidate = {
+                        ...r,
+                        comment: resolvedComment
+                    };
+                    const existing = bestByUser[r.username];
+                    if (!existing || candidate.score > existing.score || (candidate.score === existing.score && candidate.timeSeconds < existing.timeSeconds)) {
+                        bestByUser[r.username] = candidate;
+                    }
+                });
+
+                const currentUser = getCurrentUser();
+                if (currentUser !== DEFAULT_GUEST_ID) {
+                    const localTop5 = getPersonalTimeAttackTop5(rangeKey);
+                    if (localTop5.length > 0) {
+                        const localBest = localTop5[0];
+                        const cloudBest = bestByUser[currentUser];
+                        const myLatestComment = getMyComment();
+                        if (!cloudBest || localBest.score > cloudBest.score || (localBest.score === cloudBest.score && localBest.timeSeconds < cloudBest.timeSeconds)) {
+                            bestByUser[currentUser] = {
+                                username: currentUser,
+                                score: localBest.score,
+                                total: localBest.total,
+                                timeSeconds: localBest.timeSeconds,
+                                comment: myLatestComment
+                            };
+                        } else if (myLatestComment && !cloudBest.comment) {
+                            cloudBest.comment = myLatestComment;
+                        }
+                    }
+                }
+
+                const rankings = Object.values(bestByUser)
+                    .sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds))
+                    .slice(0, 5);
+                
+                listContainer.innerHTML = '';
+                if (rankings.length === 0) {
+                    listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #64748b;">まだ記録がありません。一番乗りを目指そう！</p>';
+                    return;
+                }
+
+                rankings.forEach((r, idx) => {
+                    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
+                    const rankNumStr = `${idx + 1}.`;
+                    const timeStr = formatStopwatchTime(r.timeSeconds);
+
+                    const div = document.createElement('div');
+                    div.className = 'ranking-item';
+
+                    if (r.username === currentUser && currentUser !== DEFAULT_GUEST_ID) {
+                        div.classList.add('highlight-user');
+                    }
+
+                    const cText = r.comment ? r.comment : '';
+
+                    div.innerHTML = `
+                        <div class="rank-top-row">
+                            <div class="rank-left-group" style="font-weight: bold; color: #1e293b;">
+                                <span class="rank-medal-col">${medal}</span>
+                                <span class="rank-num-col">${rankNumStr}</span>
+                                <span>${r.username}</span>
+                            </div>
+                            <div style="color: #c2410c; font-weight: bold;">${r.score}/${r.total}問 <span style="color: #475569; font-weight: normal; font-size: 0.8rem; font-family: monospace;">(${timeStr})</span></div>
+                        </div>
+                        ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
+                    `;
+                    listContainer.appendChild(div);
+                });
+            }
+        } catch (e) {
+            listContainer.innerHTML = '<p style="text-align: center; font-size: 0.8rem; color: #dc2626;">ランキングの取得に失敗しました</p>';
+        }
+    }
+
+    async function sendTestResultToGAS(testRange, score, total, timeSeconds, comment = "") {
+        const user = getCurrentUser();
+        if (user === DEFAULT_GUEST_ID) return;
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
+
+        try {
+            const payload = {
+                action: "saveTestResult",
+                uniquePerUser: true,
+                username: user,
+                testRange: testRange,
+                score: score,
+                total: total,
+                timeSeconds: timeSeconds,
+                comment: comment
+            };
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify(payload)
+            });
+        } catch (err) {
+            console.error("テスト結果送信エラー:", err);
+        }
+    }
+
+    async function syncToGAS(targetUser = null, targetMap = null) {
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
+        const user = targetUser || getCurrentUser();
+        if (user === DEFAULT_GUEST_ID) return;
+
+        const baseMap = targetMap !== null ? targetMap : getWordHistoryMapForUser(user);
+        const mapToSave = compactUserMapForStorage(baseMap);
+
+        try {
+            const payload = {
+                action: "save",
+                username: user,
+                userMap: mapToSave
+            };
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify(payload)
+            });
+        } catch (err) {
+            console.error("クラウド自動保存エラー:", err);
+        }
+    }
+
+    async function deleteFromGAS(targetUser) {
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
+        if (!targetUser || targetUser === DEFAULT_GUEST_ID) return;
+
+        const targets = [targetUser, ...getAllBlockIndices().map(bIdx => getBlockGasUsername(targetUser, bIdx))];
+        try {
+            await Promise.all(targets.map(tUser =>
+                fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ action: "delete", username: tUser })
+                })
+            ));
+        } catch (err) {
+            console.error("クラウド削除エラー:", err);
+        }
+    }
+
+    function clearLocalUserPartitions(username) {
+        localStorage.removeItem(getBaseLocalKey(username));
+        getAllBlockIndices().forEach(bIdx => {
+            localStorage.removeItem(getBlockLocalKey(username, bIdx));
+        });
+    }
+
+    function getNormalizedDataString(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return "{}";
+        const copy = compactUserMapForStorage(mapObj);
+        delete copy._u;
+        delete copy._updatedAt;
+        return JSON.stringify(copy);
+    }
+
+    function hasWordData(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return false;
+        const reserved = new Set(['_u', '_updatedAt', '_ta', '_timeAttackRecords', '_c', '_comment']);
+        const keys = Object.keys(mapObj).filter(k => !reserved.has(k));
+        return keys.length > 0;
+    }
+
+    async function openNewIdRegistration() {
+        const allData = await fetchAllGASData();
+        while (true) {
+            const newName = await showCustomPrompt("ナマエヲ イレテクダサイ", "", true);
+            if (newName === null) return;
+            if (!newName) continue;
+
+            const existsInCloud = Object.prototype.hasOwnProperty.call(allData, newName);
+            const existsInLocal = localStorage.getItem(getBaseLocalKey(newName)) !== null;
+
+            if (newName === DEFAULT_GUEST_ID || existsInCloud || existsInLocal) {
+                await showCustomAlert("ソノ ナマエ ハ スデ ニ 使ワレテイル");
+                continue;
+            }
+
+            const currentUser = getCurrentUser();
+            let initialMap = {};
+            if (currentUser === DEFAULT_GUEST_ID) {
+                initialMap = getWordHistoryMap();
+            }
+
+            localStorage.setItem('vocab_current_user', newName);
+            await saveWordHistoryMap(initialMap, {
+                username: newName,
+                updatedAt: Date.now(),
+                sync: true,
+                forceAll: true
+            });
+
+            document.getElementById('current-user-display').innerText = `ログイン中: ${newName}`;
+            updateOverallStats();
+            await showCustomAlert(`「${newName}」ヲ トウロクシタ！`);
+            break;
+        }
+    }
+
+    function importDataFromFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                const user = getCurrentUser();
+                await saveWordHistoryMap(parsed, {
+                    username: user,
+                    updatedAt: Date.now(),
+                    sync: true,
+                    forceAll: true
+                });
+                await showCustomAlert(`「${user}」ノ データ ヲ フクゲンシタ！`);
+                location.reload();
+            } catch (err) {
+                await showCustomAlert("ファイルノ 読ミ込ミ ニ 失敗シタ。");
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+    }
+
+    async function exportDataToFile() {
+        const user = getCurrentUser();
+        const mergedMap = compactUserMapForStorage(getWordHistoryMapForUser(user));
+        const fileName = `mikan_seijin_backup_${user}.json`;
+
+        const blob = new Blob([JSON.stringify(mergedMap)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        await showCustomAlert(`ダウンロードフォルダにホゾンシタ。`);
+    }
+
+    async function changeUserIdFlow() {
+        const oldUser = getCurrentUser();
+        const allData = await fetchAllGASData();
+
+        while (true) {
+            const newName = await showCustomPrompt("新シイ 名前（ID名）ヲ 入力シテクダサイ:", oldUser, true);
+            if (newName === null) return;
+            if (!newName || newName === oldUser) return;
+
+            const existsInCloud = Object.prototype.hasOwnProperty.call(allData, newName);
+            const existsInLocal = localStorage.getItem(getBaseLocalKey(newName)) !== null;
+
+            if (newName === DEFAULT_GUEST_ID || existsInCloud || existsInLocal) {
+                await showCustomAlert("ソノ 名前 ハ 既 ニ 使ワレテイル。");
+                continue;
+            }
+
+            const currentMerged = getWordHistoryMapForUser(oldUser);
+            localStorage.setItem('vocab_current_user', newName);
+            await saveWordHistoryMap(currentMerged, {
+                username: newName,
+                updatedAt: Date.now(),
+                sync: true,
+                forceAll: true
+            });
+
+            clearLocalUserPartitions(oldUser);
+            if (oldUser !== DEFAULT_GUEST_ID) {
+                await deleteFromGAS(oldUser);
+            }
+
+            document.getElementById('current-user-display').innerText = `ログイン中: ${newName}`;
+            await showCustomAlert(`ID名 ヲ「${newName}」ニ 変更シタ。`);
+            break;
+        }
+    }
+
+    async function switchUserIdFlow() {
+        const targetName = await showCustomPrompt("切替エル 名前（ID名）ヲ 入力シテクダサイ:", "", true);
+        if (targetName === null || !targetName) return;
+
+        const allData = await fetchAllGASData();
+        const existsInCloud = Object.prototype.hasOwnProperty.call(allData, targetName);
+
+        if (!existsInCloud) {
+            await showCustomAlert("ソノ 名前 ハ ナイ。");
+            return;
+        }
+
+        const cloudObj = allData[targetName];
+        localStorage.setItem('vocab_current_user', targetName);
+        await saveWordHistoryMap(cloudObj, {
+            username: targetName,
+            updatedAt: getMapUpdatedAt(cloudObj) || Date.now(),
+            sync: false
+        });
+
+        document.getElementById('current-user-display').innerText = `ログイン中: ${targetName}`;
+        updateOverallStats();
+        hideHistoryScreen();
+        showModeSelect();
+        await showCustomAlert(`「${targetName}」ニ 切替エタ。`);
+    }
+
+    async function deleteCurrentUserDataFlow() {
+        const confirmed = await showCustomConfirmYesNo("ホントウ ニ ケス ノ カ？");
+        if (!confirmed) return;
+
+        const user = getCurrentUser();
+        clearLocalUserPartitions(user);
+        await deleteFromGAS(user);
+
+        localStorage.setItem('vocab_current_user', DEFAULT_GUEST_ID);
+        document.getElementById('current-user-display').innerText = `ログイン中: ${DEFAULT_GUEST_ID}`;
+        updateOverallStats();
+        hideHistoryScreen();
+        showModeSelect();
+        await showCustomAlert("データ ヲ 削除シタ。");
+    }
+
+    async function initAppSession() {
+        const oldGuestData = localStorage.getItem('vocab_map_チキュウジン1');
+        if (oldGuestData && !localStorage.getItem('vocab_map_ゲスト')) {
+            localStorage.setItem('vocab_map_ゲスト', oldGuestData);
+            localStorage.removeItem('vocab_map_チキュウジン1');
+        }
+        if (localStorage.getItem('vocab_current_user') === 'チキュウジン1') {
+            localStorage.setItem('vocab_current_user', 'ゲスト');
+        }
+
+        const user = await ensureInitialUser();
+        document.getElementById('current-user-display').innerText = `ログイン中: ${user}`;
+
+        const currentBaseKey = getBaseLocalKey(user);
+        const currentLocalData = localStorage.getItem(currentBaseKey);
+
+        const oldCommonData = localStorage.getItem('vocab_map');
+        if (oldCommonData && (!currentLocalData || currentLocalData === "{}")) {
+            localStorage.setItem(currentBaseKey, oldCommonData);
+        }
+
+        // 起動時にローカルの旧1本化データがあればブロック分割へ整える
+        getWordHistoryMapForUser(user);
+
+        showModeSelect();
+        fetchAppSettings();
+
+        if (user !== DEFAULT_GUEST_ID) {
+            const allData = await fetchAllGASData();
+            const cloudObj = allData[user];
+
+            if (cloudObj && hasWordData(cloudObj)) {
+                const localObj = getWordHistoryMapForUser(user);
+                const compactCloud = compactUserMapForStorage(cloudObj);
+
+                if (!hasWordData(localObj)) {
+                    await saveWordHistoryMap(compactCloud, {
+                        username: user,
+                        updatedAt: getMapUpdatedAt(compactCloud) || Date.now(),
+                        sync: false
+                    });
+                    updateOverallStats();
+                } else {
+                    const localTime = getMapUpdatedAt(localObj);
+                    const cloudTime = getMapUpdatedAt(compactCloud);
+                    const isContentDifferent = getNormalizedDataString(localObj) !== getNormalizedDataString(compactCloud);
+                    const isDeviceOlder = (cloudTime > localTime) || (cloudTime === 0 && localTime === 0 && isContentDifferent);
+
+                    if (isDeviceOlder && isContentDifferent) {
+                        const shouldUpdate = await showCustomConfirmYesNo("クラウドに新しいデータがあります。\n更新しますか？");
+                        if (shouldUpdate) {
+                            await saveWordHistoryMap(compactCloud, {
+                                username: user,
+                                updatedAt: cloudTime || Date.now(),
+                                sync: false
+                            });
+                            updateOverallStats();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    async function showRankingScreen() {
+        const listContainer = document.getElementById('ranking-list');
+        listContainer.innerHTML = '<p style="text-align:center;">データ ヲ 集計中...</p>';
+        document.getElementById('ranking-screen').style.display = 'flex';
+
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) {
+            listContainer.innerHTML = '<p style="text-align:center; color:#dc2626;">※GAS の URL ガ 未設定デス。</p>';
+            return;
+        }
+
+        try {
+            const allData = await fetchAllGASData();
+            const ranking = [];
+
+            Object.keys(allData).forEach(uName => {
+                const map = allData[uName] || {};
+                let pts = 0;
+                wordsData.forEach(w => {
+                    pts += getWordCorrectPoints(map[w.english]);
+                });
+                const maxPts = Math.max(1, wordsData.length * 11);
+                const rateVal = Math.min(100, (pts / maxPts) * 100);
+                const level = Math.min(MAX_LEVEL, Math.floor(pts / POINTS_PER_LEVEL) + 1);
+                const comment = getMapComment(map);
+                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts, level: level, comment: comment });
+            });
+
+            ranking.sort((a, b) => b.rateVal - a.rateVal || b.pts - a.pts);
+
+            listContainer.innerHTML = '';
+            if (ranking.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center;">マダ 登録データ ガ アリマセン。</p>';
+                return;
+            }
+
+            const currentUser = getCurrentUser();
+
+            ranking.forEach((r, idx) => {
+                const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
+                const rankNumStr = `${idx + 1}.`;
+                const div = document.createElement('div');
+                div.className = 'ranking-item';
+
+                if (r.name === currentUser && currentUser !== DEFAULT_GUEST_ID) {
+                    div.classList.add('highlight-user');
+                }
+
+                const cText = r.comment ? r.comment : '';
+
+                div.innerHTML = `
+                    <div class="rank-top-row">
+                        <div class="rank-left-group" style="font-weight:bold; font-size:0.98rem;">
+                            <span class="rank-medal-col">${medal}</span>
+                            <span class="rank-num-col">${rankNumStr}</span>
+                            <span>${r.name}</span>
+                            <span style="font-size:0.78rem; color:#0d9488; margin-left:4px;">Lv.${r.level}</span>
+                        </div>
+                        <div style="font-weight:bold; color:#c2410c;">${r.rateStr}% (${r.pts} pt)</div>
+                    </div>
+                    ${cText ? `<div class="rank-comment-row">${cText}</div>` : ''}
+                `;
+                listContainer.appendChild(div);
+            });
+        } catch (e) {
+            listContainer.innerHTML = '<p style="text-align:center; color:#dc2626;">ランキング データ ノ 読ミ込ミ ニ 失敗シタ。</p>';
+        }
+    }
+
+    function hideRankingScreen() {
+        document.getElementById('ranking-screen').style.display = 'none';
+    }
 
     function buildUniqueChoices(correctValue, pool, fieldName, count = 3) {
         const candidates = [...new Set(
@@ -4384,41 +4683,40 @@
         return [...selected, correctValue].sort(() => Math.random() - 0.5);
     }
 
-    function recordWordResult(englishWord, type, isCorrect, userAns = "") {
-        let map = getWordHistoryMap();
-        if (!map[englishWord]) {
-            map[englishWord] = { ja_choice: [], en_choice: [], en_typing: [] };
-        }
-        if (Array.isArray(map[englishWord])) {
-            const oldArr = map[englishWord];
-            map[englishWord] = { ja_choice: oldArr, en_choice: [], en_typing: [] };
-        }
-        if (!map[englishWord][type]) map[englishWord][type] = [];
+    function recordWordResult(englishWord, type, isCorrect) {
+        const map = getWordHistoryMap();
+        const existing = map[englishWord] || {};
 
-        map[englishWord][type].push(isCorrect);
-        const limit = maxHistoryCounts[type] || 4;
-        if (map[englishWord][type].length > limit) {
-            map[englishWord][type] = map[englishWord][type].slice(-limit);
-        }
+        const jArr = extractHistoryArray(existing, 'ja_choice', 'j');
+        const eArr = extractHistoryArray(existing, 'en_choice', 'e');
+        const tArr = extractHistoryArray(existing, 'en_typing', 't');
+
+        const targetArr = type === 'ja_choice' ? jArr : (type === 'en_choice' ? eArr : tArr);
+        targetArr.push(Boolean(isCorrect));
+
+        const nextEntry = {};
+        const jSlice = jArr.slice(-maxHistoryCounts.ja_choice).map(v => v ? 1 : 0);
+        const eSlice = eArr.slice(-maxHistoryCounts.en_choice).map(v => v ? 1 : 0);
+        const tSlice = tArr.slice(-maxHistoryCounts.en_typing).map(v => v ? 1 : 0);
+
+        if (jSlice.length > 0) nextEntry.j = jSlice;
+        if (eSlice.length > 0) nextEntry.e = eSlice;
+        if (tSlice.length > 0) nextEntry.t = tSlice;
+
+        map[englishWord] = nextEntry;
         saveWordHistoryMap(map);
     }
 
     function getWordCorrectPoints(hObj) {
         if (!hObj) return 0;
-        let points = 0;
-        const types = ['ja_choice', 'en_choice', 'en_typing'];
-        types.forEach(t => {
-            let arr = [];
-            if (Array.isArray(hObj)) {
-                if (t === 'ja_choice') arr = hObj;
-            } else if (hObj[t] && Array.isArray(hObj[t])) {
-                arr = hObj[t];
-            }
-            const limit = maxHistoryCounts[t];
-            const validArr = arr.slice(-limit);
-            points += validArr.filter(r => r === true).length;
-        });
-        return points;
+        const jArr = extractHistoryArray(hObj, 'ja_choice', 'j').slice(-maxHistoryCounts.ja_choice);
+        const eArr = extractHistoryArray(hObj, 'en_choice', 'e').slice(-maxHistoryCounts.en_choice);
+        const tArr = extractHistoryArray(hObj, 'en_typing', 't').slice(-maxHistoryCounts.en_typing);
+        return (
+            jArr.filter(Boolean).length +
+            eArr.filter(Boolean).length +
+            tArr.filter(Boolean).length
+        );
     }
 
     function getTotalPointsAndLevel() {
@@ -4446,7 +4744,10 @@
             if (hObj) {
                 const pts = getWordCorrectPoints(hObj);
                 totalPoints += pts;
-                if (pts > 0 || (hObj.ja_choice && hObj.ja_choice.length > 0) || (hObj.en_choice && hObj.en_choice.length > 0) || (hObj.en_typing && hObj.en_typing.length > 0)) {
+                const jLen = extractHistoryArray(hObj, 'ja_choice', 'j').length;
+                const eLen = extractHistoryArray(hObj, 'en_choice', 'e').length;
+                const tLen = extractHistoryArray(hObj, 'en_typing', 't').length;
+                if (pts > 0 || jLen > 0 || eLen > 0 || tLen > 0) {
                     totalTestedWords++;
                 }
             }
@@ -4479,10 +4780,8 @@
         }
     }
 
-    // === ミカン星人討伐バトル ===
     function getBattleStatsForLevel(level) {
         const playerMaxHp = 135 + (level - 1) * 5;
-        // 従来の約2/5に設定
         const baseDamage = (32 + (level - 1) * 1.2) * 0.4;
         const enemyBaseDamage = Math.max(20, Math.round(32 - (level - 1) * 0.4));
         return { playerMaxHp, baseDamage, enemyBaseDamage };
@@ -4944,7 +5243,6 @@
         fb.innerText = "✨ 正解！";
         fb.className = "feedback-banner correct-text";
 
-        // 1. まず正誤を表示し、さらに0.5秒伸ばして（920ms後）からダメージ＆アニメーションを流す
         setTimeout(() => {
             if (!battleState.active) return;
             const stats = getTotalPointsAndLevel();
@@ -4976,7 +5274,6 @@
         fb.innerText = `❌ ${msg}`;
         fb.className = "feedback-banner incorrect-text";
 
-        // 1. まず正誤を表示し、さらに0.5秒伸ばして（920ms後）から被弾ダメージ＆アニメーションを流す
         setTimeout(() => {
             if (!battleState.active) return;
             const stats = getTotalPointsAndLevel();
@@ -5710,7 +6007,11 @@
                     true
                 );
                 if (customC !== null) {
-                    sessionComment = customC;
+                    sessionComment = customC.slice(0, 40);
+                    const map = getWordHistoryMap();
+                    map._c = sessionComment;
+                    map._comment = sessionComment;
+                    await saveWordHistoryMap(map);
                 }
             }
 
@@ -5718,8 +6019,7 @@
                 currentChapterOrRange,
                 score,
                 currentQuestions.length,
-                testElapsedSeconds,
-                sessionComment
+                testElapsedSeconds
             );
 
             lastTestRecord = {
@@ -5879,9 +6179,9 @@
 
         filtered.forEach(w => {
             const hObj = map[w.english] || {};
-            const jaChoiceArr = Array.isArray(hObj) ? hObj : (hObj.ja_choice || []);
-            const enChoiceArr = Array.isArray(hObj) ? [] : (hObj.en_choice || []);
-            const enTypingArr = Array.isArray(hObj) ? [] : (hObj.en_typing || []);
+            const jaChoiceArr = extractHistoryArray(hObj, 'ja_choice', 'j');
+            const enChoiceArr = extractHistoryArray(hObj, 'en_choice', 'e');
+            const enTypingArr = extractHistoryArray(hObj, 'en_typing', 't');
 
             const pts = getWordCorrectPoints(hObj);
             const wordRate = ((pts / 11) * 100).toFixed(1);
@@ -5936,7 +6236,7 @@
 
         const groups600 = {};
         wordsData.forEach(w => {
-            const blockIdx = Math.floor((w.number - 1) / 600);
+            const blockIdx = Math.floor((w.number - 1) / BLOCK_SIZE);
             if (!groups600[blockIdx]) groups600[blockIdx] = [];
             groups600[blockIdx].push(w);
         });
@@ -6018,9 +6318,9 @@
 
         groupWords.forEach(w => {
             const hObj = map[w.english] || {};
-            const jaChoiceArr = Array.isArray(hObj) ? hObj : (hObj.ja_choice || []);
-            const enChoiceArr = Array.isArray(hObj) ? [] : (hObj.en_choice || []);
-            const enTypingArr = Array.isArray(hObj) ? [] : (hObj.en_typing || []);
+            const jaChoiceArr = extractHistoryArray(hObj, 'ja_choice', 'j');
+            const enChoiceArr = extractHistoryArray(hObj, 'en_choice', 'e');
+            const enTypingArr = extractHistoryArray(hObj, 'en_typing', 't');
 
             const pts = getWordCorrectPoints(hObj);
             const wordRate = ((pts / 11) * 100).toFixed(1);
