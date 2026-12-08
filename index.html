@@ -395,46 +395,6 @@
     .correct-text { color: #22c55e; }
     .incorrect-text { color: #f87171; }
 
-    /* バトル画面（暗転＆ミカン星人出現アニメーション） */
-    .battle-blackout-curtain {
-        position: absolute;
-        inset: 0;
-        background: #000000;
-        z-index: 40;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.8s ease;
-    }
-    .battle-blackout-curtain.active-dark {
-        opacity: 1;
-        transition: none;
-    }
-
-    @keyframes bossMaterialize {
-        0% {
-            opacity: 0;
-            filter: blur(20px) brightness(0.15) contrast(1.4);
-            transform: scale(0.88);
-        }
-        45% {
-            opacity: 0.45;
-            filter: blur(9px) brightness(0.6);
-            transform: scale(0.96);
-        }
-        100% {
-            opacity: 1;
-            filter: blur(0px) brightness(1);
-            transform: scale(1);
-        }
-    }
-    .boss-hidden-initial {
-        opacity: 0;
-        filter: blur(20px) brightness(0.15);
-    }
-    .boss-materialize {
-        animation: bossMaterialize 1.6s ease-out forwards;
-    }
-
     .dq-top-row {
         display: flex;
         justify-content: space-between;
@@ -620,7 +580,7 @@
 
     .dq-bottom-bar {
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
         margin-top: auto;
         padding-top: 4px;
@@ -683,14 +643,13 @@
         color: #ffffff;
         border: 2px solid #ffffff;
         border-radius: 8px;
-        padding: 16px;
+        padding: 18px;
         width: 100%;
-        max-width: 360px;
-        max-height: 90vh;
-        overflow-y: auto;
+        max-width: 340px;
+        max-height: 86vh;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
     }
     .battle-popup-title {
         font-size: 1.25rem;
@@ -708,41 +667,9 @@
         font-size: 1.35rem;
         letter-spacing: 1px;
     }
-    .battle-rank-card {
-        background: #18181b;
-        border: 1px solid #52525b;
-        border-radius: 6px;
-        padding: 8px;
-        text-align: left;
-    }
-    .battle-rank-card-title {
-        font-size: 0.78rem;
-        font-weight: bold;
-        color: #facc15;
-        text-align: center;
-        margin-bottom: 4px;
-    }
-    .battle-rank-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 0.78rem;
-        padding: 3px 4px;
-        border-bottom: 1px dashed #3f3f46;
-        color: #f4f4f5;
-    }
-    .battle-rank-row:last-child {
-        border-bottom: none;
-    }
-    .battle-rank-row.highlight-me {
-        background: rgba(250, 204, 21, 0.18);
-        border-radius: 4px;
-        color: #fef08a;
-        font-weight: bold;
-    }
     .battle-history-scroll {
         overflow-y: auto;
-        max-height: 150px;
+        max-height: 220px;
         border: 1px solid #52525b;
         border-radius: 6px;
         padding: 8px;
@@ -754,7 +681,7 @@
     .battle-history-row {
         border-bottom: 1px dashed #3f3f46;
         padding-bottom: 5px;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         line-height: 1.35;
     }
     .battle-history-row:last-child {
@@ -767,7 +694,7 @@
         border: 2px solid #ffffff;
         border-radius: 6px;
         padding: 10px;
-        font-size: 0.92rem;
+        font-size: 0.95rem;
         font-weight: bold;
         cursor: pointer;
         width: 100%;
@@ -878,7 +805,7 @@
         width: 100%;
         height: 100%;
         background: rgba(0, 0, 0, 0.55);
-        z-index: 150;
+        z-index: 100;
         display: none;
         justify-content: center;
         align-items: center;
@@ -968,8 +895,6 @@
 <body>
 
 <div class="container home-mode">
-    <div id="battle-blackout-curtain" class="battle-blackout-curtain"></div>
-
     <div class="app-header" id="common-app-header">
         <h1 id="main-title">mikan-seijin</h1>
         <button class="top-right-id-btn" id="top-right-id-btn" onclick="openNewIdRegistration()">新規ID登録</button>
@@ -989,7 +914,7 @@
         <div class="overall-stats">
             トータル達成率: <span id="total-achievement-text">0.0%</span>
         </div>
-        <div class="level-summary-line" id="home-level-summary">Lv.1 (0 pt / 次まであと 25 pt)</div>
+        <div class="level-summary-line" id="home-level-summary">Lv.1 (0 pt / 次まであと 550 pt)</div>
 
         <div class="home-sub-actions">
             <button class="btn" style="background-color: #0d9488; color: white;" onclick="showMyPageScreen()">👤 マイページ</button>
@@ -1079,7 +1004,7 @@
         <div class="dq-top-row">
             <div class="dq-boss-hp-group">
                 <div class="dq-boss-text-box" id="battle-boss-status">
-                    <div>ミカン星人 <span id="battle-turn-badge" style="font-size:0.75rem; color:#fde047; margin-left:4px;">0ターン</span></div>
+                    <div>ミカン星人</div>
                     <div id="boss-hp-text">HP：1000</div>
                 </div>
                 <div id="boss-dmg-popup" class="dmg-popup-boss"></div>
@@ -1128,7 +1053,6 @@
 
         <div class="dq-bottom-bar">
             <button class="dq-menu-btn" onclick="openBattleMenuPopup()">メニュー</button>
-            <button class="dq-menu-btn" onclick="openBattleRankingPopup()">🏆 ランキング</button>
         </div>
     </div>
 
@@ -1240,7 +1164,7 @@
             </div>
             <div class="mypage-row">
                 <span class="mypage-label">次のレベルまで</span>
-                <span class="mypage-val" id="mypage-next-pt-val">25 pt</span>
+                <span class="mypage-val" id="mypage-next-pt-val">550 pt</span>
             </div>
             <div class="mypage-row">
                 <span class="mypage-label">総ポイント数</span>
@@ -1276,25 +1200,7 @@
     <div class="battle-popup-box">
         <div class="battle-popup-title">メニュー</div>
         <button class="dq-popup-btn" onclick="resumeFromBattleMenu()">バトルに戻る</button>
-        <button class="dq-popup-btn" onclick="openBattleRankingPopup()">🏆 バトルランキングを見る</button>
         <button class="dq-popup-btn" onclick="exitBattleToHome()">トップに戻る</button>
-    </div>
-</div>
-
-<!-- バトルランキング単独閲覧ポップアップ -->
-<div id="battle-ranking-only-popup" class="battle-popup-backdrop">
-    <div class="battle-popup-box">
-        <div class="battle-popup-title" style="color:#facc15;">🏆 バトルランキング</div>
-        <div style="font-size:0.74rem; color:#a1a1aa; text-align:center;">残りHPが少ない順 ＞ ターン数が少ない順</div>
-        <div class="battle-rank-card">
-            <div class="battle-rank-card-title">👑 全体ランキング 上位5位 (1ID 1記録)</div>
-            <div id="battle-only-global-list"></div>
-        </div>
-        <div class="battle-rank-card">
-            <div class="battle-rank-card-title" style="color:#38bdf8;">🏅 マイ ベスト5位</div>
-            <div id="battle-only-personal-list"></div>
-        </div>
-        <button class="dq-popup-btn" onclick="closeBattleRankingPopup()">閉じる</button>
     </div>
 </div>
 
@@ -1302,19 +1208,7 @@
 <div id="battle-gameover-popup" class="battle-popup-backdrop">
     <div class="battle-popup-box">
         <div id="battle-end-title" class="battle-popup-title gameover">GAME OVER</div>
-        <div id="battle-end-summary" style="font-size: 0.84rem; color: #fde047; text-align: center; font-weight: bold;"></div>
-
-        <div class="battle-rank-card">
-            <div class="battle-rank-card-title">👑 全体バトルランキング 上位5位</div>
-            <div id="battle-end-global-rank"></div>
-        </div>
-
-        <div class="battle-rank-card">
-            <div class="battle-rank-card-title" style="color:#38bdf8;">🏅 マイ ベストバトル 上位5位</div>
-            <div id="battle-end-personal-rank"></div>
-        </div>
-
-        <div style="font-size: 0.78rem; color: #d4d4d8; text-align: center;">対戦中の単語履歴</div>
+        <div style="font-size: 0.8rem; color: #d4d4d8; text-align: center;">対戦中の単語履歴</div>
         <div id="battle-gameover-history" class="battle-history-scroll"></div>
         <button class="dq-popup-btn" onclick="restartBattleNew()">もう一度バトルする</button>
         <button class="dq-popup-btn" onclick="exitBattleToHome()">トップに戻る</button>
@@ -1333,12 +1227,10 @@
 <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwe0n48291Ot7hSTrsXlZfnPzTMbTXxnJ-rETAol95dJl82ky9gIk_ayhb-pxboUzLF/exec";
     const DEFAULT_GUEST_ID = "ゲスト";
-    const INITIAL_LEVEL_POINTS = 25;
-    const LEVEL_GROWTH_RATE = 1.2;
-    const MAX_POINTS_PER_LEVEL = 550;
+    const POINTS_PER_LEVEL = 550;
+    const MAX_LEVEL = 46;
     const BOSS_MAX_HP = 1000;
     const BLOCK_SIZE = 600;
-    const BATTLE_RANGE_KEY = "battle";
 
     const maxHistoryCounts = {
         ja_choice: 4,
@@ -1356,7 +1248,6 @@
     let countdownTimer = null;
     let bossDmgPopupTimer = null;
     let playerDmgPopupTimer = null;
-    let bossAppearTimer = null;
 
     let battleState = {
         active: false,
@@ -1364,8 +1255,6 @@
         bossHp: BOSS_MAX_HP,
         playerHp: 135,
         playerMaxHp: 135,
-        turns: 0,
-        startLevel: 1,
         currentWord: null,
         currentType: 'ja_choice',
         timeLimit: 10.0,
@@ -3682,36 +3571,7 @@
 
     ];
 
-    // --- 段階的レベル計算（Lv1→2: 25pt、以降1.2倍、最大550pt） ---
-    function getPointsRequiredForLevel(level) {
-        if (level <= 1) return INITIAL_LEVEL_POINTS;
-        const raw = Math.round(INITIAL_LEVEL_POINTS * Math.pow(LEVEL_GROWTH_RATE, level - 1));
-        return Math.min(MAX_POINTS_PER_LEVEL, raw);
-    }
-
-    function calculateLevelProgress(totalPoints) {
-        const maxPossiblePoints = Math.max(1, wordsData.length * 11);
-        const clampedPts = Math.max(0, Math.min(totalPoints, maxPossiblePoints));
-        let level = 1;
-        let remaining = clampedPts;
-
-        while (true) {
-            const need = getPointsRequiredForLevel(level);
-            if (remaining >= need && clampedPts < maxPossiblePoints) {
-                remaining -= need;
-                level++;
-            } else {
-                const nextLevelNeedPt = clampedPts >= maxPossiblePoints ? 0 : Math.max(0, need - remaining);
-                return {
-                    level,
-                    nextLevelNeedPt,
-                    isMax: clampedPts >= maxPossiblePoints
-                };
-            }
-        }
-    }
-
-    // --- 600語ブロック分割＆バッチ同期 ---
+    // 単語名から600語ブロック番号（0, 1, 2...）を引く辞書
     const wordToBlockIndex = {};
     let maxBlockIndex = 0;
     wordsData.forEach((w, idx) => {
@@ -3746,28 +3606,6 @@
         return list;
     }
 
-    const pendingSyncTargets = new Map();
-
-    function queueSyncTarget(gasUsername, partitionObj) {
-        if (!gasUsername || gasUsername === DEFAULT_GUEST_ID) return;
-        pendingSyncTargets.set(gasUsername, compactUserMapForStorage(partitionObj));
-    }
-
-    async function flushSyncToGAS() {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GAS")) return;
-        if (pendingSyncTargets.size === 0) return;
-
-        const entries = Array.from(pendingSyncTargets.entries());
-        pendingSyncTargets.clear();
-
-        const tasks = entries.map(([uName, mapObj]) => syncToGAS(uName, mapObj));
-        await Promise.all(tasks);
-    }
-
-    window.addEventListener('pagehide', () => {
-        flushSyncToGAS();
-    });
-
     // --- 短縮形式 / 旧形式 変換ヘルパー ---
     function extractHistoryArray(hObj, fullKey, shortKey) {
         if (!hObj) return [];
@@ -3794,17 +3632,6 @@
         return (store && typeof store === 'object') ? store : {};
     }
 
-    function getMapBattleRecords(mapObj) {
-        if (!mapObj || typeof mapObj !== 'object') return [];
-        const raw = Array.isArray(mapObj._ba) ? mapObj._ba : (Array.isArray(mapObj._battleRecords) ? mapObj._battleRecords : []);
-        return raw.map(rec => ({
-            bossHp: Math.max(0, Number(rec.h ?? rec.bossHp ?? BOSS_MAX_HP)),
-            turns: Math.max(1, Number(rec.tn ?? rec.turns ?? 1)),
-            level: Math.max(1, Number(rec.lv ?? rec.level ?? 1)),
-            recordedAt: Number(rec.d ?? rec.recordedAt ?? 0)
-        }));
-    }
-
     function compactWordEntry(entry) {
         if (!entry) return null;
         const jArr = extractHistoryArray(entry, 'ja_choice', 'j').slice(-maxHistoryCounts.ja_choice).map(v => v ? 1 : 0);
@@ -3817,12 +3644,6 @@
         if (tArr.length > 0) wordCompact.t = tArr;
 
         return Object.keys(wordCompact).length > 0 ? wordCompact : null;
-    }
-
-    function compareBattleRecords(a, b) {
-        if (a.bossHp !== b.bossHp) return a.bossHp - b.bossHp;
-        if (a.turns !== b.turns) return a.turns - b.turns;
-        return (a.recordedAt || 0) - (b.recordedAt || 0);
     }
 
     function compactUserMapForStorage(rawMap) {
@@ -3858,21 +3679,7 @@
             compact._ta = compactTa;
         }
 
-        const baList = getMapBattleRecords(rawMap);
-        if (baList.length > 0) {
-            const topBattle = [...baList]
-                .sort(compareBattleRecords)
-                .slice(0, 5)
-                .map(r => ({
-                    h: r.bossHp,
-                    tn: r.turns,
-                    lv: r.level,
-                    d: r.recordedAt
-                }));
-            compact._ba = topBattle;
-        }
-
-        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords', '_ba', '_battleRecords']);
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
         Object.keys(rawMap).forEach(key => {
             if (reserved.has(key)) return;
             const cWord = compactWordEntry(rawMap[key]);
@@ -3884,14 +3691,14 @@
         return compact;
     }
 
+    // 全体マップを「ベース（メタ情報）」と「各600語ブロック」に分割する
     function splitMapIntoPartitions(fullMap, updatedAtVal = Date.now()) {
         const compacted = compactUserMapForStorage({ ...(fullMap || {}), _u: updatedAtVal });
-        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords', '_ba', '_battleRecords']);
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
 
         const basePart = { _u: updatedAtVal };
         if (compacted._c) basePart._c = compacted._c;
         if (compacted._ta) basePart._ta = compacted._ta;
-        if (compacted._ba) basePart._ba = compacted._ba;
 
         const blockParts = {};
         getAllBlockIndices().forEach(bIdx => {
@@ -3919,13 +3726,14 @@
         }
     }
 
+    // ローカルのベース＋全ブロックを結合して1つのマップとして返す（旧1本化データがあれば自動分割）
     function getWordHistoryMapForUser(username) {
         const baseKey = getBaseLocalKey(username);
         const rawBase = safeParseJson(localStorage.getItem(baseKey)) || {};
         const merged = { ...rawBase };
 
         let needsMigration = false;
-        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords', '_ba', '_battleRecords']);
+        const reserved = new Set(['_u', '_updatedAt', '_c', '_comment', '_ta', '_timeAttackRecords']);
         Object.keys(rawBase).forEach(k => {
             if (!reserved.has(k)) needsMigration = true;
         });
@@ -3964,6 +3772,7 @@
         return JSON.stringify(copy);
     }
 
+    // 変更があったパーティション（ベース / 各600語ブロック）だけを保存・同期する
     function saveWordHistoryMap(map, options = {}) {
         const user = options.username || getCurrentUser();
         const nowTs = options.updatedAt || Date.now();
@@ -3991,31 +3800,23 @@
             localStorage.setItem(getBlockLocalKey(user, bIdx), JSON.stringify(nextB));
         });
 
-        if (user !== DEFAULT_GUEST_ID) {
+        if (shouldSync && user !== DEFAULT_GUEST_ID) {
+            const tasks = [];
+            if (baseChanged || options.forceAll) {
+                tasks.push(syncToGAS(user, basePart));
+            }
             const targets = options.forceAll ? Object.keys(blockParts).map(Number) : changedBlockIndices;
-            if (shouldSync) {
-                const tasks = [];
-                if (baseChanged || options.forceAll) {
-                    tasks.push(syncToGAS(user, basePart));
-                }
-                targets.forEach(bIdx => {
-                    tasks.push(syncToGAS(getBlockGasUsername(user, bIdx), blockParts[bIdx]));
-                });
-                if (tasks.length > 0) {
-                    return Promise.all(tasks);
-                }
-            } else {
-                if (baseChanged || options.forceAll) {
-                    queueSyncTarget(user, basePart);
-                }
-                targets.forEach(bIdx => {
-                    queueSyncTarget(getBlockGasUsername(user, bIdx), blockParts[bIdx]);
-                });
+            targets.forEach(bIdx => {
+                tasks.push(syncToGAS(getBlockGasUsername(user, bIdx), blockParts[bIdx]));
+            });
+            if (tasks.length > 0) {
+                return Promise.all(tasks);
             }
         }
         return Promise.resolve();
     }
 
+    // GAS側の全行（ベース行 + `名前#0` などのブロック行）をユーザー単位のマップに集約する
     function assembleUsersFromGAS(rawGasData) {
         if (!rawGasData || typeof rawGasData !== 'object') return {};
         const assembled = {};
@@ -4181,15 +3982,15 @@
         const map = getWordHistoryMap();
         map._c = val;
         map._comment = val;
-        await saveWordHistoryMap(map, { sync: true });
+        await saveWordHistoryMap(map);
         await showCustomAlert("一言コメントを保存しました！");
     }
 
     function showMyPageScreen() {
         const stats = getTotalPointsAndLevel();
         document.getElementById('mypage-id-val').innerText = getCurrentUser();
-        document.getElementById('mypage-level-val').innerText = `Lv.${stats.level}${stats.isMax ? ' (MAX)' : ''}`;
-        document.getElementById('mypage-next-pt-val').innerText = stats.isMax ? 'MAX達成！' : `${stats.nextLevelNeedPt} pt`;
+        document.getElementById('mypage-level-val').innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''}`;
+        document.getElementById('mypage-next-pt-val').innerText = stats.level >= MAX_LEVEL ? 'MAX達成！' : `${stats.nextLevelNeedPt} pt`;
         document.getElementById('mypage-total-pt-val').innerText = `${stats.totalPoints} pt`;
         document.getElementById('mypage-rate-val').innerText = `${stats.rate.toFixed(1)}%`;
         document.getElementById('mypage-comment-input').value = getMyComment();
@@ -4335,7 +4136,7 @@
         map._ta = store;
         map._timeAttackRecords = store;
 
-        saveWordHistoryMap(map, { sync: false });
+        saveWordHistoryMap(map);
         return {
             bestRecord: top5[0],
             top5: top5,
@@ -4347,189 +4148,6 @@
         return normalizeTimeAttackList(rangeKey)
             .sort((a, b) => (b.score - a.score) || (a.timeSeconds - b.timeSeconds))
             .slice(0, 5);
-    }
-
-    // --- バトルランキング（マイベスト5 ＆ 全体ランキング） ---
-    function getPersonalBattleTop5() {
-        const map = getWordHistoryMap();
-        return getMapBattleRecords(map)
-            .sort(compareBattleRecords)
-            .slice(0, 5);
-    }
-
-    function recordPersonalBattleResult(bossHpVal, turnsVal, levelVal) {
-        const map = getWordHistoryMap();
-        const list = getMapBattleRecords(map);
-
-        const newRec = {
-            bossHp: Math.max(0, Math.ceil(bossHpVal)),
-            turns: Math.max(1, Number(turnsVal) || 1),
-            level: Math.max(1, Number(levelVal) || 1),
-            recordedAt: Date.now()
-        };
-
-        list.push(newRec);
-        list.sort(compareBattleRecords);
-        const top5 = list.slice(0, 5);
-
-        map._ba = top5.map(r => ({
-            h: r.bossHp,
-            tn: r.turns,
-            lv: r.level,
-            d: r.recordedAt
-        }));
-
-        saveWordHistoryMap(map, { sync: false });
-        return {
-            bestRecord: top5[0],
-            top5: top5,
-            currentRecord: newRec
-        };
-    }
-
-    function renderPersonalBattleRanking(containerId, highlightRec = null) {
-        const listEl = document.getElementById(containerId);
-        if (!listEl) return;
-
-        const records = getPersonalBattleTop5();
-        listEl.innerHTML = '';
-
-        if (records.length === 0) {
-            listEl.innerHTML = '<div style="text-align:center; font-size:0.76rem; color:#a1a1aa; padding:4px 0;">まだ記録がありません</div>';
-            return;
-        }
-
-        records.forEach((r, idx) => {
-            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
-            const hpLabel = r.bossHp === 0 ? "討伐(HP:0)" : `残HP:${r.bossHp}`;
-            const row = document.createElement('div');
-            row.className = 'battle-rank-row';
-
-            if (highlightRec && highlightRec.recordedAt === r.recordedAt) {
-                row.classList.add('highlight-me');
-            }
-
-            row.innerHTML = `
-                <span>${medal} ${getCurrentUser()} <span style="color:#a1a1aa;">(Lv.${r.level})</span></span>
-                <span>${hpLabel} / ${r.turns}ターン</span>
-            `;
-            listEl.appendChild(row);
-        });
-    }
-
-    async function fetchGlobalBattleRanking(containerId) {
-        const listEl = document.getElementById(containerId);
-        if (!listEl) return;
-        listEl.innerHTML = '<div style="text-align:center; font-size:0.76rem; color:#a1a1aa; padding:4px 0;">読込中...</div>';
-
-        const bestByUser = {};
-        const currentUser = getCurrentUser();
-
-        if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes("YOUR_GAS")) {
-            try {
-                const [allUserData, res] = await Promise.all([
-                    fetchAllGASData(),
-                    fetch(`${GAS_WEB_APP_URL}?action=getRanking&range=${encodeURIComponent(BATTLE_RANGE_KEY)}`)
-                ]);
-
-                // 各ユーザーのクラウド保存マップ内の _ba からも補完
-                Object.keys(allUserData || {}).forEach(uName => {
-                    const userBa = getMapBattleRecords(allUserData[uName]);
-                    if (userBa.length > 0) {
-                        const top = [...userBa].sort(compareBattleRecords)[0];
-                        bestByUser[uName] = {
-                            username: uName,
-                            bossHp: top.bossHp,
-                            turns: top.turns,
-                            level: top.level
-                        };
-                    }
-                });
-
-                if (res && res.ok) {
-                    const data = await res.json();
-                    const rawRankings = data.rankings || [];
-                    rawRankings.forEach(r => {
-                        const hp = Math.max(0, BOSS_MAX_HP - Number(r.score ?? 0));
-                        const turns = Math.max(1, Math.round(Number(r.timeSeconds ?? 999)));
-                        const lv = Math.max(1, Number(r.total ?? 1));
-                        const candidate = { username: r.username, bossHp: hp, turns: turns, level: lv };
-                        const prev = bestByUser[r.username];
-                        if (!prev || compareBattleRecords(candidate, prev) < 0) {
-                            bestByUser[r.username] = candidate;
-                        }
-                    });
-                }
-            } catch (e) {
-                console.error("バトルランキング取得エラー:", e);
-            }
-        }
-
-        if (currentUser !== DEFAULT_GUEST_ID) {
-            const localTop = getPersonalBattleTop5();
-            if (localTop.length > 0) {
-                const top = localTop[0];
-                const candidate = {
-                    username: currentUser,
-                    bossHp: top.bossHp,
-                    turns: top.turns,
-                    level: top.level
-                };
-                const prev = bestByUser[currentUser];
-                if (!prev || compareBattleRecords(candidate, prev) < 0) {
-                    bestByUser[currentUser] = candidate;
-                }
-            }
-        }
-
-        const rankings = Object.values(bestByUser)
-            .sort(compareBattleRecords)
-            .slice(0, 5);
-
-        listEl.innerHTML = '';
-        if (rankings.length === 0) {
-            listEl.innerHTML = '<div style="text-align:center; font-size:0.76rem; color:#a1a1aa; padding:4px 0;">まだ記録がありません</div>';
-            return;
-        }
-
-        rankings.forEach((r, idx) => {
-            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
-            const hpLabel = r.bossHp === 0 ? "討伐(HP:0)" : `残HP:${r.bossHp}`;
-            const row = document.createElement('div');
-            row.className = 'battle-rank-row';
-            if (r.username === currentUser && currentUser !== DEFAULT_GUEST_ID) {
-                row.classList.add('highlight-me');
-            }
-            row.innerHTML = `
-                <span>${medal} ${r.username} <span style="color:#a1a1aa;">(Lv.${r.level})</span></span>
-                <span>${hpLabel} / ${r.turns}ターン</span>
-            `;
-            listEl.appendChild(row);
-        });
-    }
-
-    function openBattleRankingPopup() {
-        if (battleState.active && !battleState.paused && !battleState.locked) {
-            battleState.paused = true;
-            battleState.pausedElapsed = (Date.now() - battleState.qStartTime) / 1000;
-            if (battleState.tickTimer) {
-                clearInterval(battleState.tickTimer);
-                battleState.tickTimer = null;
-            }
-        }
-        document.getElementById('battle-menu-popup').style.display = 'none';
-        renderPersonalBattleRanking('battle-only-personal-list', null);
-        fetchGlobalBattleRanking('battle-only-global-list');
-        document.getElementById('battle-ranking-only-popup').style.display = 'flex';
-    }
-
-    function closeBattleRankingPopup() {
-        document.getElementById('battle-ranking-only-popup').style.display = 'none';
-        if (battleState.active && battleState.paused && !battleState.locked) {
-            battleState.paused = false;
-            battleState.qStartTime = Date.now() - battleState.pausedElapsed * 1000;
-            runBattleTickLoop();
-        }
     }
 
     function renderPersonalTimeAttackRanking(rangeKey, containerId, targetHighlight = null) {
@@ -4755,7 +4373,7 @@
 
     function hasWordData(mapObj) {
         if (!mapObj || typeof mapObj !== 'object') return false;
-        const reserved = new Set(['_u', '_updatedAt', '_ta', '_timeAttackRecords', '_c', '_comment', '_ba', '_battleRecords']);
+        const reserved = new Set(['_u', '_updatedAt', '_ta', '_timeAttackRecords', '_c', '_comment']);
         const keys = Object.keys(mapObj).filter(k => !reserved.has(k));
         return keys.length > 0;
     }
@@ -4939,6 +4557,7 @@
             localStorage.setItem(currentBaseKey, oldCommonData);
         }
 
+        // 起動時にローカルの旧1本化データがあればブロック分割へ整える
         getWordHistoryMapForUser(user);
 
         showModeSelect();
@@ -5003,9 +4622,9 @@
                 });
                 const maxPts = Math.max(1, wordsData.length * 11);
                 const rateVal = Math.min(100, (pts / maxPts) * 100);
-                const lvInfo = calculateLevelProgress(pts);
+                const level = Math.min(MAX_LEVEL, Math.floor(pts / POINTS_PER_LEVEL) + 1);
                 const comment = getMapComment(map);
-                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts, level: lvInfo.level, comment: comment });
+                ranking.push({ name: uName, rateVal: rateVal, rateStr: rateVal.toFixed(1), pts: pts, level: level, comment: comment });
             });
 
             ranking.sort((a, b) => b.rateVal - a.rateVal || b.pts - a.pts);
@@ -5085,8 +4704,7 @@
         if (tSlice.length > 0) nextEntry.t = tSlice;
 
         map[englishWord] = nextEntry;
-        // 1問ごとはローカル保存＋送信キュー登録のみ（区切りでまとめて送信）
-        saveWordHistoryMap(map, { sync: false });
+        saveWordHistoryMap(map);
     }
 
     function getWordCorrectPoints(hObj) {
@@ -5109,14 +4727,10 @@
         });
         const maxPossiblePoints = Math.max(1, wordsData.length * 11);
         const rate = Math.min(100, (totalPoints / maxPossiblePoints) * 100);
-        const lvInfo = calculateLevelProgress(totalPoints);
-        return {
-            totalPoints,
-            rate,
-            level: lvInfo.level,
-            nextLevelNeedPt: lvInfo.nextLevelNeedPt,
-            isMax: lvInfo.isMax
-        };
+        const level = Math.min(MAX_LEVEL, Math.floor(totalPoints / POINTS_PER_LEVEL) + 1);
+        const nextLevelThreshold = level * POINTS_PER_LEVEL;
+        const nextLevelNeedPt = Math.max(0, nextLevelThreshold - totalPoints);
+        return { totalPoints, rate, level, nextLevelNeedPt };
     }
 
     function calcChapterAchievement(wordsInChapter) {
@@ -5151,7 +4765,7 @@
         document.getElementById('total-achievement-text').innerText = `${stats.rate.toFixed(1)}%`;
         const lvSummary = document.getElementById('home-level-summary');
         if (lvSummary) {
-            lvSummary.innerText = `Lv.${stats.level}${stats.isMax ? ' (MAX)' : ''} (${stats.totalPoints} pt / 次まであと ${stats.nextLevelNeedPt} pt)`;
+            lvSummary.innerText = `Lv.${stats.level}${stats.level >= MAX_LEVEL ? ' (MAX)' : ''} (${stats.totalPoints} pt / 次まであと ${stats.nextLevelNeedPt} pt)`;
         }
 
         const minWidth = 65;
@@ -5196,7 +4810,6 @@
     function hideBattlePopups() {
         document.getElementById('battle-menu-popup').style.display = 'none';
         document.getElementById('battle-gameover-popup').style.display = 'none';
-        document.getElementById('battle-ranking-only-popup').style.display = 'none';
     }
 
     function clearDmgPopups() {
@@ -5253,16 +4866,12 @@
             clearInterval(countdownTimer);
             countdownTimer = null;
         }
-        if (bossAppearTimer) {
-            clearTimeout(bossAppearTimer);
-            bossAppearTimer = null;
-        }
     }
 
     function triggerBossShake() {
         const wrap = document.getElementById('battle-boss-sprite-wrap');
         if (!wrap) return;
-        wrap.classList.remove('boss-materialize', 'boss-hidden-initial', 'shake-boss');
+        wrap.classList.remove('shake-boss');
         void wrap.offsetWidth;
         wrap.classList.add('shake-boss');
         setTimeout(() => wrap.classList.remove('shake-boss'), 500);
@@ -5330,43 +4939,6 @@
         } catch(e) {}
     }
 
-    function runBossEntranceSequence() {
-        const curtain = document.getElementById('battle-blackout-curtain');
-        const bossWrap = document.getElementById('battle-boss-sprite-wrap');
-        const startBtn = document.getElementById('battle-start-btn');
-
-        if (bossWrap) {
-            bossWrap.classList.remove('boss-materialize', 'shake-boss');
-            bossWrap.classList.add('boss-hidden-initial');
-        }
-        if (startBtn) {
-            startBtn.style.opacity = '0';
-            startBtn.style.pointerEvents = 'none';
-        }
-        if (curtain) {
-            curtain.classList.add('active-dark');
-        }
-
-        // 暗転してから明転しつつミカン星人がぼやーっと現れる
-        bossAppearTimer = setTimeout(() => {
-            if (curtain) {
-                curtain.classList.remove('active-dark');
-            }
-            if (bossWrap) {
-                void bossWrap.offsetWidth;
-                bossWrap.classList.remove('boss-hidden-initial');
-                bossWrap.classList.add('boss-materialize');
-            }
-            setTimeout(() => {
-                if (startBtn) {
-                    startBtn.style.transition = 'opacity 0.4s ease';
-                    startBtn.style.opacity = '1';
-                    startBtn.style.pointerEvents = 'auto';
-                }
-            }, 900);
-        }, 420);
-    }
-
     function openBattleScreen() {
         getAudioContext();
         stopLiveTimer();
@@ -5383,8 +4955,6 @@
         battleState.playerMaxHp = bStats.playerMaxHp;
         battleState.bossHp = BOSS_MAX_HP;
         battleState.playerHp = bStats.playerMaxHp;
-        battleState.turns = 0;
-        battleState.startLevel = stats.level;
         battleState.pausedElapsed = 0;
         battleState.history = [];
 
@@ -5406,7 +4976,6 @@
         switchScreen('battle-screen');
         setBattleDarkTheme(true);
         updateBattleHpUI();
-        runBossEntranceSequence();
     }
 
     function beginBattleCountdown() {
@@ -5466,16 +5035,13 @@
         openBattleScreen();
     }
 
-    async function exitBattleToHome() {
+    function exitBattleToHome() {
         stopBattleTimer();
         clearDmgPopups();
         hideBattlePopups();
-        const curtain = document.getElementById('battle-blackout-curtain');
-        if (curtain) curtain.classList.remove('active-dark');
         battleState.active = false;
         battleState.paused = false;
         setBattleDarkTheme(false);
-        await flushSyncToGAS();
         showModeSelect();
     }
 
@@ -5485,11 +5051,7 @@
         const ratio = battleState.playerMaxHp > 0 ? (playerHpVal / battleState.playerMaxHp) : 0;
 
         document.getElementById('boss-hp-text').innerText = `HP：${bossHpVal}`;
-        const turnBadge = document.getElementById('battle-turn-badge');
-        if (turnBadge) {
-            turnBadge.innerText = `${battleState.turns}ターン`;
-        }
-        document.getElementById('player-battle-name').innerText = `${getCurrentUser()} (Lv.${battleState.startLevel})`;
+        document.getElementById('player-battle-name').innerText = getCurrentUser();
 
         const playerBox = document.getElementById('battle-player-status');
         const playerHpText = document.getElementById('player-hp-text');
@@ -5515,8 +5077,6 @@
         battleState.locked = false;
         battleState.paused = false;
         battleState.pausedElapsed = 0;
-        battleState.turns++;
-        updateBattleHpUI();
 
         const w = wordsData[Math.floor(Math.random() * wordsData.length)];
         const types = ['ja_choice', 'en_choice', 'en_typing'];
@@ -5760,11 +5320,7 @@
         });
     }
 
-    async function openBattleEndPopup(isVictory) {
-        const finalBossHp = Math.max(0, Math.ceil(battleState.bossHp));
-        const finalTurns = Math.max(1, Number(battleState.turns) || 1);
-        const usedLevel = battleState.startLevel || getTotalPointsAndLevel().level;
-
+    function openBattleEndPopup(isVictory) {
         const titleEl = document.getElementById('battle-end-title');
         if (titleEl) {
             if (isVictory) {
@@ -5775,32 +5331,8 @@
                 titleEl.className = "battle-popup-title gameover";
             }
         }
-
-        const summaryEl = document.getElementById('battle-end-summary');
-        if (summaryEl) {
-            const hpLabel = finalBossHp === 0 ? "討伐完了 (HP: 0)" : `ミカン星人 残りHP: ${finalBossHp}`;
-            summaryEl.innerText = `記録: ${hpLabel} / ${finalTurns}ターン / Lv.${usedLevel}`;
-        }
-
-        const battleSaveRes = recordPersonalBattleResult(finalBossHp, finalTurns, usedLevel);
-        renderPersonalBattleRanking('battle-end-personal-rank', battleSaveRes.currentRecord);
         renderBattleEndHistory();
         document.getElementById('battle-gameover-popup').style.display = 'flex';
-
-        // バトル終了時に単語履歴＆バトルベスト記録をまとめてGAS同期
-        await flushSyncToGAS();
-        if (getCurrentUser() !== DEFAULT_GUEST_ID) {
-            const best = battleSaveRes.bestRecord;
-            const damageDealtScore = Math.max(0, BOSS_MAX_HP - best.bossHp);
-            await sendTestResultToGAS(
-                BATTLE_RANGE_KEY,
-                damageDealtScore,
-                best.level,
-                best.turns,
-                getMyComment()
-            );
-        }
-        fetchGlobalBattleRanking('battle-end-global-rank');
     }
 
     function checkBattleOutcome() {
@@ -6277,7 +5809,6 @@
         stopLiveTimer();
         const ok = await showCustomConfirmYesNo("テストヲ 中断シテ メニュー ニ 戻リマスカ？");
         if (ok) {
-            await flushSyncToGAS();
             if (currentMode === 'learn') {
                 showLearnMenu(currentChapterOrRange);
             } else {
@@ -6480,7 +6011,7 @@
                     const map = getWordHistoryMap();
                     map._c = sessionComment;
                     map._comment = sessionComment;
-                    saveWordHistoryMap(map, { sync: false });
+                    await saveWordHistoryMap(map);
                 }
             }
 
@@ -6498,9 +6029,6 @@
                 comment: sessionComment
             };
 
-            // テスト終了時に貯まった単語履歴・ベースデータをまとめて同期
-            await flushSyncToGAS();
-
             await sendTestResultToGAS(
                 currentChapterOrRange,
                 personalResult.bestRecord.score,
@@ -6511,8 +6039,6 @@
         } else {
             testElapsedSeconds = 0;
             lastTestRecord = null;
-            // 学習モード・再テスト終了時にもまとめて同期
-            await flushSyncToGAS();
         }
         showResult();
     }
