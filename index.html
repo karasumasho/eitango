@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>mikan-seijin - 英単語アプリ (LEAP)</title>
 <style>
@@ -184,10 +184,13 @@
         box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);
         max-width: 92%;
     }
-    .result-mikan-speech {
-        font-size: 0.85rem;
-        padding: 4px 10px;
+    .result-mikan-speech-plain {
+        font-size: 0.88rem;
+        font-weight: bold;
+        color: #c2410c;
         margin-bottom: 4px;
+        text-align: center;
+        max-width: 95%;
     }
     .mikan-img {
         width: 120px;
@@ -363,16 +366,18 @@
     .choice-btn.correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
     .choice-btn.incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
 
-    .typing-container {
+.typing-container {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: stretch;
         gap: 8px;
         margin-bottom: 6px;
         flex-shrink: 0;
     }
     .typing-input {
-        width: 100%;
-        padding: 10px;
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
         font-size: 1.05rem;
         border: 2px solid #fdba74;
         border-radius: 10px;
@@ -382,7 +387,23 @@
         background-color: #ffffff;
     }
     .typing-input:focus { outline: none; border-color: #ea580c; }
-    .typing-submit-btn { margin: 0; padding: 10px; }
+    .typing-submit-btn {
+        width: auto;
+        margin: 0;
+        padding: 0 18px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+.container.dq-battle-mode .typing-submit-btn {
+        width: auto;
+        margin: 0;
+        padding: 0 16px;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
 
     .feedback-banner {
         text-align: center;
@@ -970,26 +991,26 @@
 <div class="container home-mode">
     <div id="battle-blackout-curtain" class="battle-blackout-curtain"></div>
 
-    <div class="app-header" id="common-app-header">
-        <h1 id="main-title">mikan-seijin</h1>
+    <div class="app-header" id="common-app-header" style="display: block;">
+        <h1 id="main-title" style="font-size: 1.8rem;">mikan-seijin</h1>
         <button class="top-right-id-btn" id="top-right-id-btn" onclick="openNewIdRegistration()">新規ID登録</button>
     </div>
-    <p class="sub-title" id="sub-title">英単語アプリ (LEAP)</p>
-    <div class="user-status-bar" id="common-user-status-bar">
-        <span id="current-user-display">ログイン中: ゲスト</span>
+    <p class="sub-title" id="sub-title" style="display: block;">英単語アプリ (LEAP)</p>
+    <div class="user-status-bar" id="common-user-status-bar" style="display: flex;">
+        <span id="current-user-display">ログイン中: daisuke</span>
     </div>
 
     <!-- ① モード選択画面 -->
     <div id="mode-screen" class="screen active">
         <div class="mikan-container">
-            <div class="home-mikan-speech-plain" id="home-mikan-speech">＼チョットマッテネ／</div>
-            <img id="home-mikan-img" class="mikan-img" src="" alt="召喚中">
+            <div class="home-mikan-speech-plain" id="home-mikan-speech">＼シケンチュウノタメ オヤスミシテマス／</div>
+            <img id="home-mikan-img" class="mikan-img" src="./mikan-seijin - 英単語アプリ (LEAP)_files/mikann-seijin santa.png" alt="召喚中" style="width: 85px; height: auto; display: block;">
         </div>
 
         <div class="overall-stats">
-            トータル達成率: <span id="total-achievement-text">0.0%</span>
+            トータル達成率: <span id="total-achievement-text">19.9%</span>
         </div>
-        <div class="level-summary-line" id="home-level-summary">Lv.1 (0 pt / 次まであと 25 pt)</div>
+        <div class="level-summary-line" id="home-level-summary">Lv.22 (5036 pt / 次まであと 362 pt)</div>
 
         <div class="home-sub-actions">
             <button class="btn" style="background-color: #0d9488; color: white;" onclick="showMyPageScreen()">👤 マイページ</button>
@@ -999,8 +1020,8 @@
 
         <div class="home-main-actions">
             <button class="btn primary-btn" style="padding: 12px;" onclick="selectMode('learn')">📚 学習モード（チャプター別）</button>
-            <button class="btn" style="background-color: #7c2d12; color: #fff7ed; padding: 12px;" onclick="openBattleScreen()" id="battle-lobby-btn">ミカン星人と対戦（全単語）</button>
-            <button class="btn timeattack-main-btn" style="padding: 12px; margin-top: 2px;" onclick="openTimeAttackLobby()" id="timeattack-lobby-btn">⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 1-50)</span></button>
+            <button class="btn timeattack-main-btn" style="padding: 12px;" onclick="openTimeAttackLobby()" id="timeattack-lobby-btn">⚡ 今週のテスト範囲<br><span style="font-size: 0.9rem;">(範囲 1351-1400)</span></button>
+            <button class="btn" style="background-color: #7c2d12; color: #fff7ed; padding: 12px; margin-top: 2px;" onclick="openBattleScreen()" id="battle-lobby-btn">ミカン星人と対戦（全単語）</button>
         </div>
     </div>
 
@@ -1088,8 +1109,8 @@
         </div>
 
         <div class="battle-center-stage" id="battle-boss-sprite-wrap">
-            <img id="battle-boss-img" class="battle-boss-img" src="" alt="みかん星人" style="display: none;">
-            <div id="battle-boss-emoji" class="battle-boss-emoji">🍊👽</div>
+            <img id="battle-boss-img" class="battle-boss-img" src="./mikan-seijin - 英単語アプリ (LEAP)_files/mikanmikanmikan.png" alt="みかん星人" style="display: block;">
+            <div id="battle-boss-emoji" class="battle-boss-emoji" style="display: none;">🍊👽</div>
         </div>
 
         <div id="battle-player-side-area" style="display: flex; flex-direction: column;">
@@ -1121,9 +1142,8 @@
 
                 <div class="typing-container" id="battle-typing-container" style="display: none;">
                     <input type="text" id="battle-typing-input" class="typing-input" placeholder="英単語を入力..." autocomplete="off" capitalize="off" spellcheck="false">
-                    <button class="dq-popup-btn" onclick="submitBattleTyping()">回答</button>
-                </div>
-            </div>
+                    <button class="dq-popup-btn typing-submit-btn" onclick="submitBattleTyping()">回答</button>
+                </div>            </div>
         </div>
 
         <div class="dq-bottom-bar">
@@ -1137,8 +1157,8 @@
         <h2 style="color: #7c2d12; margin: 0 0 4px 0; text-align: center; font-size: 1.25rem; flex-shrink: 0;">テスト終了！</h2>
         
         <div class="mikan-container" style="margin-top: 4px; margin-bottom: 6px;">
-            <div class="mikan-speech-text result-mikan-speech" id="result-mikan-speech">＼ヨッ！センパイ！／</div>
-            <img class="result-mikan-img" src="" alt="みかん星人">
+            <div class="result-mikan-speech-plain" id="result-mikan-speech">＼ヨッ！センパイ！／</div>
+            <img class="result-mikan-img" src="./mikan-seijin - 英単語アプリ (LEAP)_files/mikan-seijin tonakai.png" alt="みかん星人" style="display: block;">
             <div style="font-size: 0.75rem; color: #9a3412; margin-top: 2px; text-align: center;">（※地球侵略に向け日本語を学習中…。）</div>
         </div>
 
@@ -1195,18 +1215,8 @@
         <h2 style="color: #7c2d12;">単語別アチーブメント・履歴</h2>
         <p style="font-size: 0.8rem; color: #7c2d12; text-align: center; margin-top: -5px; margin-bottom: 8px;">💡 範囲をタップすると100語ごとの一覧がひらきます</p>
         
-        <div class="scroll-container" id="history-list" style="margin-bottom: 6px;"></div>
-        
-        <div class="data-management-panel" id="data-management-panel">
-            <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDataFromFile(event)">
-            <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #059669;" onclick="document.getElementById('import-file-input').click()">📥 ローカルファイル（JSON）で復元</button>
-            <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #0284c7;" onclick="exportDataToFile()">📤 現在のデータをローカルファイル（JSON)で保存</button>
-            <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #d97706;" onclick="changeUserIdFlow()">✏️ 名前（ID名）の変更</button>
-            <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #475569;" onclick="switchUserIdFlow()">🔄 名前（ID名）の切り替え</button>
-            <button class="btn danger-btn" style="margin-top: 2px;" onclick="deleteCurrentUserDataFlow()">🗑️ 現在の名前（ID）データの削除</button>
-        </div>
+        <div class="scroll-container" id="history-list" style="margin-bottom: 10px;"></div>
 
-        <button class="btn" style="background-color: #475569; color: white; margin-bottom: 4px; padding: 10px;" onclick="toggleDataManagementPanel()">⚙️ データ管理</button>
         <button class="btn primary-btn" onclick="hideHistoryScreen()" style="margin-top: 0;">戻る</button>
     </div>
 
@@ -1258,7 +1268,19 @@
             <button class="btn primary-btn" style="padding: 10px; margin-bottom: 0; font-size: 0.9rem;" onclick="saveMyPageComment()">一言コメントを保存</button>
         </div>
 
-        <button class="btn primary-btn" onclick="hideMyPageScreen()" style="margin-top: auto;">戻る</button>
+        <div style="margin-top: auto; flex-shrink: 0;">
+            <div class="data-management-panel" id="data-management-panel">
+                <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDataFromFile(event)">
+                <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #059669;" onclick="document.getElementById('import-file-input').click()">📥 ローカルファイル（JSON）で復元</button>
+                <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #0284c7;" onclick="exportDataToFile()">📤 現在のデータをローカルファイル（JSON)で保存</button>
+                <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #d97706;" onclick="changeUserIdFlow()">✏️ 名前（ID名）の変更</button>
+                <button class="btn primary-btn" style="padding: 8px; font-size: 0.85rem; margin-bottom: 4px; background-color: #475569;" onclick="switchUserIdFlow()">🔄 名前（ID名）の切り替え</button>
+                <button class="btn danger-btn" style="margin-top: 2px;" onclick="deleteCurrentUserDataFlow()">🗑️ 現在の名前（ID）データの削除</button>
+            </div>
+
+            <button class="btn" style="background-color: #475569; color: white; margin-bottom: 6px; padding: 10px;" onclick="toggleDataManagementPanel()">⚙️ データ管理</button>
+            <button class="btn primary-btn" onclick="hideMyPageScreen()" style="margin-top: 0;">戻る</button>
+        </div>
     </div>
 
     <!-- ⑦ 単語詳細ポップアップモーダル -->
@@ -1272,7 +1294,7 @@
 </div>
 
 <!-- バトルメニューポップアップ -->
-<div id="battle-menu-popup" class="battle-popup-backdrop">
+<div id="battle-menu-popup" class="battle-popup-backdrop" style="display: none;">
     <div class="battle-popup-box">
         <div class="battle-popup-title">メニュー</div>
         <button class="dq-popup-btn" onclick="resumeFromBattleMenu()">バトルに戻る</button>
@@ -1282,7 +1304,7 @@
 </div>
 
 <!-- バトルランキング単独閲覧ポップアップ -->
-<div id="battle-ranking-only-popup" class="battle-popup-backdrop">
+<div id="battle-ranking-only-popup" class="battle-popup-backdrop" style="display: none;">
     <div class="battle-popup-box">
         <div class="battle-popup-title" style="color:#facc15;">🏆 バトルランキング</div>
         <div style="font-size:0.74rem; color:#a1a1aa; text-align:center;">残りHPが少ない順 ＞ ターン数が少ない順</div>
@@ -1299,7 +1321,7 @@
 </div>
 
 <!-- バトル終了ポップアップ -->
-<div id="battle-gameover-popup" class="battle-popup-backdrop">
+<div id="battle-gameover-popup" class="battle-popup-backdrop" style="display: none;">
     <div class="battle-popup-box">
         <div id="battle-end-title" class="battle-popup-title gameover">GAME OVER</div>
         <div id="battle-end-summary" style="font-size: 0.84rem; color: #fde047; text-align: center; font-weight: bold;"></div>
@@ -1378,6 +1400,7 @@
 
     // ★ここにお手持ちの全2,300語データを貼り付けてください
     const wordsData = [
+
 
     { test: "1-50", chapter: "1-10", number: 1, english: "agree", japanese: "賛成する", detail: "[自] ①賛成する ②（主語の中で）意見が一致する ③（with ～）（気候，食べ物が）（～に）合う" },
     { test: "1-50", chapter: "1-10", number: 2, english: "oppose", japanese: "反対する", detail: "[他] ～に反対する" },
@@ -4193,10 +4216,12 @@
         document.getElementById('mypage-total-pt-val').innerText = `${stats.totalPoints} pt`;
         document.getElementById('mypage-rate-val').innerText = `${stats.rate.toFixed(1)}%`;
         document.getElementById('mypage-comment-input').value = getMyComment();
+        document.getElementById('data-management-panel').style.display = 'none';
         document.getElementById('mypage-screen').style.display = 'flex';
     }
 
     function hideMyPageScreen() {
+        document.getElementById('data-management-panel').style.display = 'none';
         document.getElementById('mypage-screen').style.display = 'none';
     }
 
@@ -4261,7 +4286,7 @@
                     featuredTimeAttackRange = data.timeAttackRange;
                     const btnEl = document.getElementById('timeattack-lobby-btn');
                     if (btnEl) {
-                        btnEl.innerHTML = `⚡ 注目チャプター タイムアタック！<br><span style="font-size: 0.9rem;">(範囲 ${featuredTimeAttackRange})</span>`;
+                        btnEl.innerHTML = `⚡ 今週のテスト範囲<br><span style="font-size: 0.9rem;">(範囲 ${featuredTimeAttackRange})</span>`;
                     }
                 }
                 if (data && data.homeMikanImageUrl) {
@@ -4432,7 +4457,6 @@
                     fetch(`${GAS_WEB_APP_URL}?action=getRanking&range=${encodeURIComponent(BATTLE_RANGE_KEY)}`)
                 ]);
 
-                // 各ユーザーのクラウド保存マップ内の _ba からも補完
                 Object.keys(allUserData || {}).forEach(uName => {
                     const userBa = getMapBattleRecords(allUserData[uName]);
                     if (userBa.length > 0) {
@@ -4870,6 +4894,7 @@
             }
 
             document.getElementById('current-user-display').innerText = `ログイン中: ${newName}`;
+            document.getElementById('mypage-id-val').innerText = newName;
             await showCustomAlert(`ID名 ヲ「${newName}」ニ 変更シタ。`);
             break;
         }
@@ -4897,6 +4922,7 @@
 
         document.getElementById('current-user-display').innerText = `ログイン中: ${targetName}`;
         updateOverallStats();
+        hideMyPageScreen();
         hideHistoryScreen();
         showModeSelect();
         await showCustomAlert(`「${targetName}」ニ 切替エタ。`);
@@ -4913,6 +4939,7 @@
         localStorage.setItem('vocab_current_user', DEFAULT_GUEST_ID);
         document.getElementById('current-user-display').innerText = `ログイン中: ${DEFAULT_GUEST_ID}`;
         updateOverallStats();
+        hideMyPageScreen();
         hideHistoryScreen();
         showModeSelect();
         await showCustomAlert("データ ヲ 削除シタ。");
@@ -5085,7 +5112,6 @@
         if (tSlice.length > 0) nextEntry.t = tSlice;
 
         map[englishWord] = nextEntry;
-        // 1問ごとはローカル保存＋送信キュー登録のみ（区切りでまとめて送信）
         saveWordHistoryMap(map, { sync: false });
     }
 
@@ -5347,7 +5373,6 @@
             curtain.classList.add('active-dark');
         }
 
-        // 暗転してから明転しつつミカン星人がぼやーっと現れる
         bossAppearTimer = setTimeout(() => {
             if (curtain) {
                 curtain.classList.remove('active-dark');
@@ -5787,7 +5812,6 @@
         renderBattleEndHistory();
         document.getElementById('battle-gameover-popup').style.display = 'flex';
 
-        // バトル終了時に単語履歴＆バトルベスト記録をまとめてGAS同期
         await flushSyncToGAS();
         if (getCurrentUser() !== DEFAULT_GUEST_ID) {
             const best = battleSaveRes.bestRecord;
@@ -6116,8 +6140,8 @@
         selectedBlock50 = featuredTimeAttackRange;
         selectedBlock400 = findBlock400LabelForRange50(featuredTimeAttackRange);
         currentChapterOrRange = featuredTimeAttackRange;
-        currentTargetName = `タイムアタック: 範囲${featuredTimeAttackRange}`;
-        openTestPreview(featuredTimeAttackRange, `⚡ タイムアタック (範囲 ${featuredTimeAttackRange})`);
+        currentTargetName = `今週のテスト範囲: 範囲${featuredTimeAttackRange}`;
+        openTestPreview(featuredTimeAttackRange, `⚡ 今週のテスト範囲 (範囲 ${featuredTimeAttackRange})`);
     }
 
     function openTestPreview(rangeKey, titleText) {
@@ -6498,7 +6522,6 @@
                 comment: sessionComment
             };
 
-            // テスト終了時に貯まった単語履歴・ベースデータをまとめて同期
             await flushSyncToGAS();
 
             await sendTestResultToGAS(
@@ -6511,7 +6534,6 @@
         } else {
             testElapsedSeconds = 0;
             lastTestRecord = null;
-            // 学習モード・再テスト終了時にもまとめて同期
             await flushSyncToGAS();
         }
         showResult();
@@ -6697,7 +6719,6 @@
         getAudioContext();
         const listContainer = document.getElementById('history-list');
         listContainer.innerHTML = '';
-        document.getElementById('data-management-panel').style.display = 'none';
 
         const headerTitle = document.querySelector('#history-screen h2');
         if (headerTitle) headerTitle.innerText = "単語別アチーブメント・履歴";
@@ -6741,7 +6762,6 @@
     function showHistory100Groups(blockLabel, blockWords) {
         const listContainer = document.getElementById('history-list');
         listContainer.innerHTML = '';
-        document.getElementById('data-management-panel').style.display = 'none';
 
         const headerTitle = document.querySelector('#history-screen h2');
         if (headerTitle) headerTitle.innerText = `No. ${blockLabel} 履歴一覧`;
@@ -6900,6 +6920,5 @@
 
     initAppSession();
 </script>
-
 </body>
 </html>
